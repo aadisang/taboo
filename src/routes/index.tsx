@@ -1,8 +1,8 @@
-import { setTimeout as delay } from "node:timers/promises";
-import { createFileRoute } from "@tanstack/react-router";
+import { Await, createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { getCookie, setResponseHeader } from "@tanstack/react-start/server";
 import { get } from "@vercel/global-config";
+import { Suspense } from "react";
 import { TabooGame } from "@/components/taboo-game";
 import { UpdateBanner } from "@/components/update-banner";
 import { bannerCookie, siteMetadata } from "@/config/site";
@@ -10,24 +10,14 @@ import { bannerSchema } from "@/lib/schemas/banner";
 
 const getBanner = createServerFn({ method: "GET" }).handler(async () => {
   setResponseHeader("Cache-Control", "private, no-store");
-  if (!process.env.GLOBAL_CONFIG && !process.env.EDGE_CONFIG) return null;
-
-  try {
-    // A slow announcement read shouldn't block the game.
-    const value = await Promise.race([get("banner"), delay(1000, null, { ref: false })]);
-    const banner = bannerSchema.safeParse(value);
-    if (!banner.success || banner.data.id === getCookie(bannerCookie)) return null;
-    return banner.data;
-  } catch {
-    console.warn("Could not read the game banner from Global Config.");
-    return null;
-  }
+  const banner = bannerSchema.safeParse(await get("banner")).data;
+  return banner && banner.id !== getCookie(bannerCookie) ? banner : null;
 });
 
 export const Route = createFileRoute("/")({
   ssr: "data-only",
   pendingMinMs: 0,
-  loader: () => getBanner(),
+  loader: () => ({ banner: getBanner().catch(() => null) }),
   head: () => ({
     meta: [
       { title: siteMetadata.title },
@@ -46,11 +36,15 @@ export const Route = createFileRoute("/")({
 });
 
 function HomePage() {
-  const banner = Route.useLoaderData();
+  const { banner } = Route.useLoaderData();
 
   return (
     <div className="flex min-h-dvh flex-col">
-      {banner && <UpdateBanner key={banner.id} {...banner} />}
+      <Suspense fallback={null}>
+        <Await promise={banner}>
+          {(update) => update && <UpdateBanner key={update.id} {...update} />}
+        </Await>
+      </Suspense>
       <TabooGame />
     </div>
   );
