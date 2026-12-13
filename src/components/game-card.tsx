@@ -1,12 +1,12 @@
 "use client";
 
-import type { TabooCardTuple } from "@/data/taboo-cards";
+import type { Card } from "@/types/cards";
 
 interface GameCardProps {
-  card: TabooCardTuple;
+  card: Card;
 }
 
-export function GameCard({ card: [word, tabooWords] }: GameCardProps) {
+export function GameCard({ card: { word, traps } }: GameCardProps) {
   return (
     <article className="text-center">
       <h2 className="text-4xl font-semibold tracking-tight text-balance wrap-break-word sm:text-5xl">
@@ -20,7 +20,7 @@ export function GameCard({ card: [word, tabooWords] }: GameCardProps) {
       </div>
 
       <ul className="mt-6 grid gap-2 wrap-anywhere text-lg text-muted-foreground sm:text-xl">
-        {tabooWords.map((trap) => (
+        {traps.map((trap) => (
           <li key={trap} className="font-medium">
             {trap}
           </li>

@@ -4,7 +4,22 @@ import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import type React from "react";
 import { cn } from "@/utils/cn";
 
-export const Dialog: typeof DialogPrimitive.Root = DialogPrimitive.Root;
+export function Dialog({
+  onClose,
+  onOpenChangeComplete,
+  ...props
+}: DialogPrimitive.Root.Props & { onClose?: () => void }) {
+  return (
+    <DialogPrimitive.Root
+      onOpenChangeComplete={(open) => {
+        onOpenChangeComplete?.(open);
+        if (!open) onClose?.();
+      }}
+      {...props}
+    />
+  );
+}
+
 export const DialogPortal: typeof DialogPrimitive.Portal = DialogPrimitive.Portal;
 
 export function DialogTrigger(props: DialogPrimitive.Trigger.Props): React.ReactElement {

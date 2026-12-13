@@ -5,14 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogPanel, DialogPopup, DialogTitle } from "@/components/ui/dialog";
 import { Rules } from "@/components/rules";
 
-type HelpDialogProps = {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-};
-
-export function HelpDialog({ open, onOpenChange }: HelpDialogProps) {
+export default function HelpDialog({ onClose }: { onClose: () => void }) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog defaultOpen onClose={onClose}>
       <DialogPopup className="p-0">
         <header className="flex shrink-0 items-center justify-between px-6 py-4">
           <DialogTitle>How to play</DialogTitle>

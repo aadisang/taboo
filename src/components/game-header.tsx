@@ -6,16 +6,13 @@ import { formatGameTime } from "@/utils/time";
 import { useGameStore } from "@/stores/game";
 
 type GameHeaderProps = {
-  timeRemaining: number;
+  timeRemaining: number | null;
   onOpenSettings: () => void;
   onOpenHelp: () => void;
 };
 
 export function GameHeader({ timeRemaining, onOpenSettings, onOpenHelp }: GameHeaderProps) {
-  const gameStarted = useGameStore((s) => s.gameStarted);
-  const hasPlayed = useGameStore((s) => s.roundNumber > 0);
-  const activeTeamName = useGameStore((s) => s.teams[s.currentTeamIndex]?.name);
-  const label = hasPlayed ? (activeTeamName ?? "Taboo") : "Taboo";
+  const label = useGameStore((s) => (s.roundNumber ? s.teams[s.currentTeamIndex]?.name : "Taboo"));
 
   return (
     <header className="mb-10 flex flex-wrap items-center justify-between gap-3 lg:mb-8">
@@ -23,7 +20,7 @@ export function GameHeader({ timeRemaining, onOpenSettings, onOpenHelp }: GameHe
         <bdi>{label}</bdi>
       </h1>
       <div className="flex max-w-full flex-wrap items-center gap-1">
-        {gameStarted ? (
+        {timeRemaining !== null ? (
           <span
             role="timer"
             aria-label={`Time remaining ${formatGameTime(timeRemaining)}`}
@@ -37,6 +34,7 @@ export function GameHeader({ timeRemaining, onOpenSettings, onOpenHelp }: GameHe
           size="icon"
           className="size-11 sm:size-11"
           onClick={onOpenHelp}
+          id="help-trigger"
           aria-label="How to play"
         >
           <QuestionIcon className="size-4" weight="regular" />
@@ -52,7 +50,7 @@ export function GameHeader({ timeRemaining, onOpenSettings, onOpenHelp }: GameHe
         </Button>
       </div>
       <span role="status" className="sr-only">
-        {gameStarted && timeRemaining === 10 ? "10 seconds remaining" : ""}
+        {timeRemaining === 10 ? "10 seconds remaining" : ""}
       </span>
     </header>
   );

@@ -1,42 +1,35 @@
 "use client";
 
+import type { QueryStatus } from "@tanstack/react-query";
 import { GameCard } from "@/components/game-card";
 import { Rules } from "@/components/rules";
 import { Button } from "@/components/ui/button";
 import { useGameStore } from "@/stores/game";
+import { correct, skip } from "@/stores/round";
 
 type GameAreaProps = {
+  deckStatus: QueryStatus;
   isPaused: boolean;
   onStartRound: () => void;
   onTogglePause: () => void;
 };
 
-export function GameArea({ isPaused, onStartRound, onTogglePause }: GameAreaProps) {
-  const deckStatus = useGameStore((s) => s.deckStatus);
-  const gameStarted = useGameStore((s) => s.gameStarted);
+export function GameArea({ deckStatus, isPaused, onStartRound, onTogglePause }: GameAreaProps) {
+  const round = useGameStore((s) => s.round);
   const hasPlayed = useGameStore((s) => s.roundNumber > 0);
-  const currentCard = useGameStore((s) =>
-    s.currentCardId === null ? undefined : s.cards[s.currentCardId],
-  );
-  const previousCard = useGameStore((s) =>
-    s.previewingPrevious && s.previousCardId !== null ? s.cards[s.previousCardId] : undefined,
-  );
-  const onCorrect = useGameStore((s) => s.handleCorrect);
-  const onSkip = useGameStore((s) => s.handleSkip);
-  if (gameStarted && isPaused) {
+  if (round && isPaused) {
+    const previous = round.previewing && round.previous !== null && round.cards[round.previous];
     return (
       <section id="main-content" className="text-center">
-        {previousCard ? (
+        {previous ? (
           <>
-            <GameCard card={previousCard} />
+            <GameCard card={previous} />
             <p className="mt-4 text-xs uppercase tracking-wider text-muted-foreground">
               Previous card · paused
             </p>
           </>
         ) : (
-          <>
-            <h2 className="text-2xl font-semibold tracking-tight">Round paused</h2>
-          </>
+          <h2 className="text-2xl font-semibold tracking-tight">Round paused</h2>
         )}
         <Button className="mt-8" onClick={onTogglePause}>
           Resume round
@@ -45,15 +38,16 @@ export function GameArea({ isPaused, onStartRound, onTogglePause }: GameAreaProp
     );
   }
 
-  if (gameStarted && currentCard) {
+  const current = round?.cards[round.current];
+  if (current) {
     return (
       <section id="main-content">
-        <GameCard card={currentCard} />
+        <GameCard card={current} />
         <div className="mt-10 grid grid-cols-2 gap-2">
-          <Button variant="outline" size="lg" onClick={onSkip}>
+          <Button variant="outline" size="lg" onClick={skip}>
             Skip
           </Button>
-          <Button size="lg" onClick={onCorrect}>
+          <Button size="lg" onClick={correct}>
             Correct
           </Button>
         </div>
@@ -70,13 +64,13 @@ export function GameArea({ isPaused, onStartRound, onTogglePause }: GameAreaProp
         </div>
       )}
       <div className="text-center">
-        {deckStatus === "failed" && (
+        {deckStatus === "error" && (
           <p role="alert" className="mb-3 text-sm">
             Couldn’t load the cards.
           </p>
         )}
-        <Button size="lg" loading={deckStatus === "loading"} onClick={onStartRound}>
-          {deckStatus === "failed" ? "Try again" : "Start round"}
+        <Button size="lg" loading={deckStatus === "pending"} onClick={onStartRound}>
+          {deckStatus === "error" ? "Try again" : "Start round"}
         </Button>
       </div>
     </section>

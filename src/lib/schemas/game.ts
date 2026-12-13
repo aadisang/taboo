@@ -16,13 +16,3 @@ export const teamSchema = z.object({
 export const settingsFormSchema = gameSettingsSchema.extend({
   teams: z.array(teamSchema).min(2).max(8),
 });
-
-export type Team = z.infer<typeof teamSchema>;
-export type GameSettings = z.infer<typeof gameSettingsSchema>;
-export type SettingsFormValues = z.input<typeof settingsFormSchema>;
-export type SettingsFormOutput = z.output<typeof settingsFormSchema>;
-
-export type SettingsUpdate = {
-  settings: GameSettings;
-  teams: Team[];
-};

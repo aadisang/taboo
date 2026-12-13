@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vite-plus/test";
 import reviewedExpansion from "../corpus/expansion.json";
-import { expansionCardTuples } from "@/data/expansion-cards";
-import { tabooCards } from "@/data/taboo-cards";
-import { isDeck } from "@/lib/schemas/deck";
+import { expansion } from "@/data/expansion-cards";
+import { cards } from "@/data/cards";
+import { deckSchema } from "@/lib/schemas/deck";
 
 function normalized(text: string): string {
   return text
@@ -13,9 +13,9 @@ function normalized(text: string): string {
 
 describe("playable corpus", () => {
   it("contains unique targets and five distinct, nonempty traps per card", () => {
-    const targets = tabooCards.map(([word]) => normalized(word));
+    const targets = cards.map(([word]) => normalized(word));
     expect(new Set(targets).size).toBe(targets.length);
-    for (const [word, traps] of tabooCards) {
+    for (const [word, traps] of cards) {
       expect(word).toBe(word.trim().toUpperCase());
       expect(normalized(word)).not.toBe("");
       expect(traps, word).toHaveLength(5);
@@ -30,22 +30,23 @@ describe("playable corpus", () => {
   });
 
   it("ships exactly the reviewed expansion without its editorial notes", () => {
-    expect(expansionCardTuples).toEqual(reviewedExpansion.map((row) => [row[1], row[2]]));
-    expect(tabooCards.slice(-expansionCardTuples.length)).toEqual(expansionCardTuples);
+    expect(expansion).toEqual(reviewedExpansion.map((row) => [row[1], row[2]]));
+    expect(cards.slice(-expansion.length)).toEqual(expansion);
   });
 
   it("accepts the reviewed deck and rejects broken releases without dropping rows", () => {
-    expect(isDeck(tabooCards)).toBe(true);
-    expect(isDeck(tabooCards.slice(0, 1))).toBe(false);
-    expect(isDeck([...tabooCards, tabooCards[0]])).toBe(false);
-    expect(isDeck([...tabooCards, ["NEW", ["A", "B"]]])).toBe(false);
-    expect(isDeck([...tabooCards, ["NEW", ["A", "B", "C", "D", "new"]]])).toBe(false);
+    expect(deckSchema.parse(cards)).toEqual(cards);
+    const [first] = cards;
+    expect(deckSchema.safeParse([first]).success).toBe(false);
+    expect(deckSchema.safeParse([first, first]).success).toBe(false);
+    expect(deckSchema.safeParse([first, ["NEW", ["A", "B"]]]).success).toBe(false);
+    expect(deckSchema.safeParse([first, ["NEW", ["A", "B", "C", "D", "new"]]]).success).toBe(false);
   });
 
   it("appends new cards after the original ID range", () => {
-    expect(tabooCards[0]?.[0]).toBe("CAT");
-    expect(tabooCards[1279]?.[0]).toBe("SLANT");
-    expect(tabooCards[1280]?.[0]).toBe(expansionCardTuples[0][0]);
-    expect(tabooCards).toHaveLength(1280 + expansionCardTuples.length);
+    expect(cards[0]?.[0]).toBe("CAT");
+    expect(cards[1279]?.[0]).toBe("SLANT");
+    expect(cards[1280]?.[0]).toBe(expansion[0][0]);
+    expect(cards).toHaveLength(1280 + expansion.length);
   });
 });

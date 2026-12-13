@@ -1,4 +1,4 @@
-import type { GameSettings, Team } from "@/lib/schemas/game";
+import type { GameSettings, Team } from "@/types/game";
 
 export const DEFAULT_TEAMS: Team[] = [
   { id: "team-1", name: "Team 1", score: 0 },

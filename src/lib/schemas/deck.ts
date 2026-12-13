@@ -1,23 +1,14 @@
-import type { TabooCardTuple } from "@/data/taboo-cards";
+import { z } from "zod";
 
-function isWord(value: unknown): value is string {
-  return typeof value === "string" && value.length <= 80 && value.trim().length > 0;
-}
+const word = z.string().trim().min(1).max(80).toUpperCase();
+const traps = z.tuple([word, word, word, word, word]).readonly();
 
-export function isDeck(value: unknown): value is TabooCardTuple[] {
-  if (!Array.isArray(value) || value.length < 2) return false;
-  const targets = new Set<string>();
-  for (const row of value) {
-    if (!Array.isArray(row) || row.length !== 2) return false;
-    const [target, bans] = row;
-    if (!isWord(target) || !Array.isArray(bans) || bans.length !== 5 || !bans.every(isWord)) {
-      return false;
-    }
-    const word = target.trim().toUpperCase();
-    if (targets.has(word)) return false;
-    const traps = new Set(bans.map((ban) => ban.trim().toUpperCase()));
-    if (traps.size !== 5 || traps.has(word)) return false;
-    targets.add(word);
-  }
-  return true;
-}
+export const cardSchema = z
+  .tuple([word, traps])
+  .refine(([target, bans]) => new Set([target, ...bans]).size === 6)
+  .readonly();
+
+export const deckSchema = z
+  .array(cardSchema)
+  .min(2)
+  .refine((cards) => new Set(cards.map(([target]) => target)).size === cards.length);
