@@ -3,8 +3,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { getCookie, setResponseHeader } from "@tanstack/react-start/server";
 import { get } from "@vercel/global-config";
 import { Suspense } from "react";
+import { Banner } from "@/components/banner";
 import { TabooGame } from "@/components/taboo-game";
-import { UpdateBanner } from "@/components/update-banner";
 import { bannerCookie, siteMetadata } from "@/config/site";
 import { bannerSchema } from "@/lib/schemas/banner";
 
@@ -36,15 +36,17 @@ export const Route = createFileRoute("/")({
 });
 
 function HomePage() {
-  const { banner } = Route.useLoaderData();
+  const { banner: bannerPromise } = Route.useLoaderData();
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <Suspense fallback={null}>
-        <Await promise={banner}>
-          {(update) => update && <UpdateBanner key={update.id} {...update} />}
-        </Await>
-      </Suspense>
+      <div className="min-h-12">
+        <Suspense fallback={null}>
+          <Await promise={bannerPromise}>
+            {(banner) => banner && <Banner key={banner.id} {...banner} />}
+          </Await>
+        </Suspense>
+      </div>
       <TabooGame />
     </div>
   );

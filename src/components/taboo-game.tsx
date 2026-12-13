@@ -51,7 +51,7 @@ export function TabooGame() {
 
   return (
     <>
-      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-6 pt-12 pb-8 lg:max-w-3xl lg:py-8">
+      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-6 pt-2 pb-8 lg:max-w-3xl">
         <GameHeader
           timeRemaining={gameStarted ? totalSeconds : timerDuration}
           onOpenSettings={() => setDialog("settings")}
