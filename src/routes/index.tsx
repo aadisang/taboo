@@ -1,13 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { TabooGame } from "@/components/taboo-game";
-import { WordUpdateBanner } from "@/components/word-update-banner";
+import { UpdateBanner } from "@/components/update-banner";
 import { siteMetadata } from "@/config/site";
-import { getWordUpdateDismissed } from "@/server/word-update";
+import { getBanner } from "@/server/banner";
 
 export const Route = createFileRoute("/")({
   ssr: "data-only",
   pendingMinMs: 0,
-  loader: () => getWordUpdateDismissed(),
+  loader: () => getBanner(),
   head: () => ({
     meta: [
       { title: siteMetadata.title },
@@ -26,11 +26,11 @@ export const Route = createFileRoute("/")({
 });
 
 function HomePage() {
-  const updateDismissed = Route.useLoaderData();
+  const banner = Route.useLoaderData();
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <WordUpdateBanner initiallyDismissed={updateDismissed} />
+      {banner && <UpdateBanner key={banner.id} {...banner} />}
       <TabooGame />
     </div>
   );

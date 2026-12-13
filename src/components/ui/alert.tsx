@@ -8,7 +8,8 @@ const alertVariants = cva("relative grid w-full text-foreground", {
     variant: {
       default:
         "grid-cols-[1fr_auto] gap-x-2 gap-y-0.5 rounded-xl border border-border px-3.5 py-3 text-sm",
-      banner: "grid-cols-[1fr_auto_1fr] items-center border-border border-b bg-muted text-xs",
+      banner:
+        "grid-cols-[minmax(2.75rem,1fr)_auto_minmax(2.75rem,1fr)] items-center border-border border-b bg-muted text-xs",
     },
   },
   defaultVariants: { variant: "default" },
