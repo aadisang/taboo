@@ -1,5 +1,5 @@
 {
-  "name": "my-v0-project",
+  "name": "taboo",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -11,58 +11,43 @@
     "dev": "vp dev",
     "check": "vp check",
     "lint": "vp lint",
-    "start": "vp node .output/server/index.mjs",
+    "start": "node .output/server/index.mjs",
     "test": "vp test run",
     "test:watch": "vp test",
     "prepare": "vp config"
   },
   "dependencies": {
-    "@base-ui/react": "^1.4.1",
-    "@hookform/resolvers": "^3.10.0",
+    "@base-ui/react": "^1.9.0",
+    "@hookform/resolvers": "^7.0.15",
     "@phosphor-icons/react": "^2.1.10",
-    "@tanstack/react-hotkeys": "^0.10.0",
-    "@tanstack/react-router": "1.170.42",
-    "@tanstack/react-start": "1.168.61",
+    "@tanstack/react-hotkeys": "^0.37.0",
+    "@tanstack/react-router": "1.171.0",
+    "@tanstack/react-start": "1.170.1",
     "@vercel/analytics": "^2.0.1",
     "@vercel/global-config": "^1.5.1",
-    "@vitejs/plugin-react": "^6.0.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "immer": "latest",
-    "lucide-react": "^0.454.0",
-    "nitro": "3.0.260429-beta",
-    "react": "19.2.0",
-    "react-dom": "19.2.0",
-    "react-hook-form": "^7.60.0",
-    "react-timer-hook": "^4.0.5",
-    "tailwind-merge": "^3.3.1",
-    "zod": "3.25.76",
-    "zustand": "5.0.8"
+    "immer": "^11.2.14",
+    "nitro": "3.0.261211-rc",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-hook-form": "^7.93.0",
+    "react-timer-hook": "^4.0.9",
+    "tailwind-merge": "^3.7.3",
+    "zod": "^4.6.7",
+    "zustand": "5.1.0"
   },
   "devDependencies": {
-    "@fontsource-variable/geist": "^5.2.8",
-    "@fontsource-variable/geist-mono": "^5.2.7",
-    "@tailwindcss/vite": "^4.3.0",
-    "@types/node": "^22",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "jsdom": "^29.1.1",
-    "tailwindcss": "^4.1.9",
-    "tw-animate-css": "1.3.3",
-    "typescript": "^5",
-    "vite": "npm:@voidzero-dev/vite-plus-core@0.2.1",
-    "vite-plus": "0.2.1"
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "jsdom": "^31.2.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.2000",
+    "vite-plus": "1.10.0"
   },
-  "packageManager": "pnpm@10.33.0",
-  "pnpm": {
-    "overrides": {
-      "vite": "npm:@voidzero-dev/vite-plus-core@0.2.1"
-    },
-    "peerDependencyRules": {
-      "allowAny": [
-        "vite",
-        "vitest"
-      ]
-    }
-  }
+  "packageManager": "pnpm@12.29.0"
 }
