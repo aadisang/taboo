@@ -4,7 +4,8 @@ import { X } from "@phosphor-icons/react";
 import { useState, type MouseEvent } from "react";
 import { Alert, AlertAction, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { bannerCookie, type Banner } from "@/config/banner";
+import { bannerCookie } from "@/config/site";
+import type { Banner } from "@/lib/schemas/banner";
 
 export function UpdateBanner({ id, message }: Banner) {
   const [dismissed, setDismissed] = useState(false);

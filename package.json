@@ -4,10 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "banner": "node scripts/banner.mjs",
-    "corpus:audit": "python3 scripts/corpus.py audit",
-    "corpus:build": "python3 scripts/corpus.py build && vp fmt src/data/expansion-cards.ts",
-    "corpus:words": "python3 scripts/corpus.py candidates",
+    "corpus:audit": "python3 -m corpus audit",
+    "corpus:build": "python3 -m corpus build && vp fmt src/data/expansion-cards.ts",
+    "corpus:words": "python3 -m corpus candidates",
     "build": "vp build",
     "dev": "vp dev",
     "check": "vp check",
