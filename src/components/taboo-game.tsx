@@ -1,20 +1,23 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import { useTimer } from "react-timer-hook";
 import { GameArea } from "@/components/game-area";
 import { GameHeader } from "@/components/game-header";
 import { KeyboardShortcuts } from "@/components/keyboard-shortcuts";
-import { HelpDialog } from "@/components/dialogs/help-dialog";
-import { ResetConfirmDialog } from "@/components/dialogs/reset-confirm-dialog";
-import { SettingsDialog } from "@/components/dialogs/settings-dialog";
+import type { GameDialog } from "@/components/dialogs/game-dialogs";
 import { ScoreDisplay } from "@/components/score-display";
 import { useGameKeyboard } from "@/hooks/use-game-keyboard";
 import { useGameStore } from "@/stores/game";
 
+const GameDialogs = lazy(() => import("@/components/dialogs/game-dialogs"));
+
 export function TabooGame() {
-  const [dialog, setDialog] = useState<"settings" | "help" | "reset" | null>(null);
+  // Mount on first use, then keep the dialogs mounted for focus restoration on close.
+  const [dialog, setDialog] = useState<GameDialog | null>();
   const gameStarted = useGameStore((s) => s.gameStarted);
+  const deckStatus = useGameStore((s) => s.deckStatus);
+  const loadDeck = useGameStore((s) => s.loadDeck);
   const timerDuration = useGameStore((s) => s.settings.timerDuration);
   const startRound = useGameStore((s) => s.startRound);
   const endRound = useGameStore((s) => s.endRound);
@@ -32,6 +35,8 @@ export function TabooGame() {
   const isPaused = gameStarted && !isRunning;
 
   function handleStartRound() {
+    if (deckStatus === "loading") return;
+    if (deckStatus === "failed") return void loadDeck();
     startRound();
     restart(new Date(Date.now() + timerDuration * 1000), true);
   }
@@ -70,19 +75,11 @@ export function TabooGame() {
           <KeyboardShortcuts isPaused={isPaused} />
         </footer>
       </main>
-      <SettingsDialog
-        open={dialog === "settings"}
-        onOpenChange={(open) => setDialog(open ? "settings" : null)}
-        onResetRequest={() => setDialog("reset")}
-      />
-      <HelpDialog
-        open={dialog === "help"}
-        onOpenChange={(open) => setDialog(open ? "help" : null)}
-      />
-      <ResetConfirmDialog
-        open={dialog === "reset"}
-        onOpenChange={(open) => setDialog(open ? "reset" : null)}
-      />
+      {dialog !== undefined && (
+        <Suspense fallback={null}>
+          <GameDialogs dialog={dialog} setDialog={setDialog} />
+        </Suspense>
+      )}
     </>
   );
 }

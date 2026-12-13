@@ -1,11 +1,5 @@
 import { expansionCardTuples } from "./expansion-cards";
 
-export type TabooCard = {
-  readonly id: number;
-  readonly word: string;
-  readonly tabooWords: readonly [string, string, string, string, string];
-};
-
 export type TabooCardTuple = readonly [
   word: string,
   tabooWords: readonly [string, string, string, string, string],
@@ -1294,12 +1288,4 @@ const tabooCardTuples: readonly TabooCardTuple[] = [
   ["SLANT", ["TILT", "V8", "TIP", "STRAIGHT", "SIDE"]],
 ];
 
-export const tabooCards: readonly TabooCard[] = [...tabooCardTuples, ...expansionCardTuples].map(
-  ([word, tabooWords], id) => ({ id, word, tabooWords }),
-);
-
-export const allCardIds: readonly number[] = tabooCards.map((card) => card.id);
-
-export function getCardById(id: number): TabooCard | undefined {
-  return tabooCards[id];
-}
+export const tabooCards: readonly TabooCardTuple[] = [...tabooCardTuples, ...expansionCardTuples];

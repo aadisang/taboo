@@ -1,14 +1,11 @@
+import { castDraft } from "immer";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { immer } from "zustand/middleware/immer";
-import { allCardIds } from "@/data/taboo-cards";
-import {
-  DEFAULT_SETTINGS,
-  DEFAULT_TEAMS,
-  type GameSettings,
-  type SettingsUpdate,
-  type Team,
-} from "@/types/game";
+import { DEFAULT_SETTINGS, DEFAULT_TEAMS } from "@/config/game";
+import type { TabooCardTuple } from "@/data/taboo-cards";
+import { fetchDeck } from "@/lib/deck";
+import type { GameSettings, SettingsUpdate, Team } from "@/lib/schemas/game";
 import { shuffle } from "@/utils/shuffle";
 
 type GameState = {
@@ -20,11 +17,16 @@ type GameState = {
   roundNumber: number;
   skipsUsed: number;
 
+  cards: readonly TabooCardTuple[];
+  deckStatus: "loading" | "ready" | "failed";
+  deckVersion: string | null;
   deck: number[];
   usedCardIds: number[];
   currentCardId: number | null;
+  previousCardId: number | null;
   previewingPrevious: boolean;
 
+  loadDeck: () => Promise<void>;
   applySettings: (update: SettingsUpdate) => void;
   startRound: () => void;
   endRound: () => void;
@@ -36,7 +38,7 @@ type GameState = {
 
 export const useGameStore = create<GameState>()(
   persist(
-    immer((set) => ({
+    immer((set, get) => ({
       settings: DEFAULT_SETTINGS,
       teams: DEFAULT_TEAMS,
       currentTeamIndex: 0,
@@ -45,10 +47,32 @@ export const useGameStore = create<GameState>()(
       roundNumber: 0,
       skipsUsed: 0,
 
+      cards: [],
+      deckStatus: "loading",
+      deckVersion: null,
       deck: [],
       usedCardIds: [],
       currentCardId: null,
+      previousCardId: null,
       previewingPrevious: false,
+
+      loadDeck: async () => {
+        if (get().gameStarted) return;
+        set({ deckStatus: "loading" });
+        const deck = await fetchDeck().catch(() => null);
+        if (!deck) {
+          set({ deckStatus: "failed" });
+          return;
+        }
+        set((state) => {
+          if (state.deckVersion !== deck.version) state.usedCardIds = [];
+          state.deckVersion = deck.version;
+          state.cards = castDraft(deck.cards);
+          state.deckStatus = "ready";
+          state.previousCardId = null;
+          state.deck = [];
+        });
+      },
 
       applySettings: ({ settings, teams }) =>
         set((state) => {
@@ -59,12 +83,8 @@ export const useGameStore = create<GameState>()(
 
       startRound: () =>
         set((state) => {
-          if (state.gameStarted) return;
-          if (state.deck.length === 0) state.deck = nextDeck(state.usedCardIds);
-          const cardId = state.deck.shift();
-          if (cardId === undefined) return;
-          state.currentCardId = cardId;
-          state.usedCardIds.push(cardId);
+          if (state.gameStarted || state.deckStatus !== "ready") return;
+          advanceCard(state);
           state.gameStarted = true;
           state.roundNumber += 1;
           state.skipsUsed = 0;
@@ -79,14 +99,11 @@ export const useGameStore = create<GameState>()(
           state.previewingPrevious = false;
           state.skipsUsed = 0;
           state.currentCardId = null;
-          state.deck = [];
         }),
 
       togglePreviewPrevious: () =>
         set((state) => {
-          // The current card sits at usedCardIds[length - 1], so a previous
-          // card only exists once at least two have been drawn.
-          if (state.usedCardIds.length < 2) return;
+          if (state.previousCardId === null) return;
           state.previewingPrevious = !state.previewingPrevious;
         }),
 
@@ -120,45 +137,52 @@ export const useGameStore = create<GameState>()(
           state.previewingPrevious = false;
           state.skipsUsed = 0;
           state.currentCardId = null;
+          state.previousCardId = null;
           state.deck = [];
           state.usedCardIds = [];
         }),
     })),
     {
       name: "taboo-game-storage",
-      version: 6,
-      storage: createJSONStorage(() => localStorage),
-      // Strip dropped fields (endAt, pausedMs, isPaused) from older persisted
-      // shapes and force gameStarted to false — round state isn't recoverable
-      // across reloads now that the timer lives in react state.
+      version: 7,
+      storage: createJSONStorage(() => window.localStorage),
+      // The timer and shuffled draw pile belong only to the current page.
+      partialize: ({
+        settings,
+        teams,
+        currentTeamIndex,
+        roundNumber,
+        deckVersion,
+        usedCardIds,
+      }) => ({ settings, teams, currentTeamIndex, roundNumber, deckVersion, usedCardIds }),
       migrate: (persistedState) => {
-        if (!persistedState || typeof persistedState !== "object") return persistedState;
-        const legacyKeys = new Set(["endAt", "pausedMs", "isPaused", "gameStarted"]);
-        const next: Record<string, unknown> = { gameStarted: false };
-        for (const [key, value] of Object.entries(persistedState as Record<string, unknown>)) {
-          if (!legacyKeys.has(key)) next[key] = value;
-        }
-        return next;
+        if (!persistedState || typeof persistedState !== "object") return {};
+        const keys = new Set(["settings", "teams", "currentTeamIndex", "roundNumber"]);
+        return Object.fromEntries(Object.entries(persistedState).filter(([key]) => keys.has(key)));
       },
     },
   ),
 );
 
 function advanceCard(state: GameState) {
-  if (state.deck.length === 0) state.deck = nextDeck(state.usedCardIds);
-  const nextId = state.deck.shift();
+  state.previousCardId = state.usedCardIds.at(-1) ?? null;
+  if (state.deck.length === 0) {
+    const used = new Set(state.usedCardIds);
+    const fresh = Array.from(state.cards.keys()).filter((id) => !used.has(id));
+    if (fresh.length) {
+      state.deck = shuffle(fresh);
+    } else {
+      // Draw older cards first when recycling the deck.
+      const cutoff = Math.floor(state.cards.length * 0.75);
+      state.deck = [
+        ...shuffle(state.usedCardIds.slice(cutoff)),
+        ...shuffle(state.usedCardIds.slice(0, cutoff)),
+      ];
+      state.usedCardIds = [];
+    }
+  }
+  const nextId = state.deck.pop();
   if (nextId === undefined) return;
   state.currentCardId = nextId;
   state.usedCardIds.push(nextId);
-}
-
-function nextDeck(usedCardIds: readonly number[]): number[] {
-  const used = new Set(usedCardIds);
-  const fresh = allCardIds.filter((id) => !used.has(id));
-  if (fresh.length > 0) return shuffle(fresh);
-
-  const recentCutoff = Math.floor(allCardIds.length * 0.75);
-  const older = usedCardIds.slice(0, recentCutoff);
-  const recent = usedCardIds.slice(recentCutoff);
-  return [...shuffle(older), ...shuffle(recent)];
 }

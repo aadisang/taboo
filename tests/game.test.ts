@@ -1,6 +1,7 @@
-import { afterEach, beforeEach, describe, expect, it } from "vite-plus/test";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { tabooCards } from "@/data/taboo-cards";
 import { useGameStore } from "@/stores/game";
-import { DEFAULT_SETTINGS, DEFAULT_TEAMS } from "@/types/game";
+import { DEFAULT_SETTINGS, DEFAULT_TEAMS } from "@/config/game";
 
 function reset() {
   useGameStore.setState({
@@ -10,9 +11,13 @@ function reset() {
     gameStarted: false,
     roundNumber: 0,
     skipsUsed: 0,
+    cards: tabooCards,
+    deckStatus: "ready",
+    deckVersion: "test",
     deck: [],
     usedCardIds: [],
     currentCardId: null,
+    previousCardId: null,
     previewingPrevious: false,
   });
 }
@@ -20,7 +25,10 @@ function reset() {
 const api = () => useGameStore.getState();
 
 beforeEach(reset);
-afterEach(reset);
+afterEach(() => {
+  vi.restoreAllMocks();
+  reset();
+});
 
 describe("startRound", () => {
   it("draws a card and flips the game on", () => {
@@ -201,7 +209,88 @@ describe("applySettings", () => {
   });
 });
 
+it("migrates scores and settings without restoring a stale round or unversioned card IDs", async () => {
+  const teams = DEFAULT_TEAMS.map((team) => ({ ...team, score: 5 }));
+  const settings = { ...DEFAULT_SETTINGS, timerDuration: 90 };
+  localStorage.setItem(
+    "taboo-game-storage",
+    JSON.stringify({
+      version: 6,
+      state: {
+        teams,
+        settings,
+        roundNumber: 3,
+        currentTeamIndex: 1,
+        gameStarted: true,
+        currentCardId: 10,
+        usedCardIds: [10],
+        deck: [15],
+      },
+    }),
+  );
+  await useGameStore.persist.rehydrate();
+  expect(api()).toMatchObject({
+    teams,
+    settings,
+    roundNumber: 3,
+    currentTeamIndex: 1,
+    gameStarted: false,
+    currentCardId: null,
+    usedCardIds: [],
+    deck: [],
+  });
+});
+
 describe("drawCard", () => {
+  it("waits for cards, pins the active deck and invalidates old IDs after a change", async () => {
+    useGameStore.setState({ cards: [], deckStatus: "loading" });
+    vi.spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(Response.json(tabooCards, { headers: { ETag: "first" } }))
+      .mockResolvedValueOnce(
+        Response.json(tabooCards.slice(0, 2), { headers: { ETag: "second" } }),
+      );
+    api().startRound();
+    expect(api().gameStarted).toBe(false);
+    await api().loadDeck();
+    api().startRound();
+    api().handleCorrect();
+    await api().loadDeck();
+    expect(api().deckVersion).toBe("first");
+    api().endRound();
+    await api().loadDeck();
+    expect(api().usedCardIds).toEqual([]);
+    expect(api().teams[0]?.score).toBe(1);
+    api().startRound();
+    expect([0, 1]).toContain(api().currentCardId);
+    const saved = JSON.parse(localStorage.getItem("taboo-game-storage") ?? "{}");
+    expect(saved.state).not.toHaveProperty("cards");
+    expect(saved.state).not.toHaveProperty("deck");
+  });
+
+  it("retries a failed fetch and keeps seen cards for the same version", async () => {
+    useGameStore.setState({ cards: [], usedCardIds: [0] });
+    vi.spyOn(globalThis, "fetch")
+      .mockRejectedValueOnce(new Error("Offline"))
+      .mockResolvedValueOnce(Response.json(tabooCards.slice(0, 2), { headers: { ETag: "test" } }));
+    await api().loadDeck();
+    expect(api().deckStatus).toBe("failed");
+    await api().loadDeck();
+    api().startRound();
+    expect(api().currentCardId).toBe(1);
+  });
+
+  it("cycles a small deck without immediate repeats and keeps the last card available", () => {
+    useGameStore.setState({ cards: tabooCards.slice(0, 2) });
+    api().startRound();
+    for (let i = 0; i < 8; i++) {
+      const previous = api().currentCardId;
+      api().handleSkip();
+      expect(api().currentCardId).not.toBe(previous);
+      expect(api().previousCardId).toBe(previous);
+      expect(api().usedCardIds.length).toBeLessThanOrEqual(2);
+    }
+  });
+
   it("never repeats a card the deck remembers as used", () => {
     api().startRound();
     const seen = new Set<number>();

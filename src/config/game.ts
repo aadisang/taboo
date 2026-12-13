@@ -1,0 +1,13 @@
+import type { GameSettings, Team } from "@/lib/schemas/game";
+
+export const DEFAULT_TEAMS: Team[] = [
+  { id: "team-1", name: "Team 1", score: 0 },
+  { id: "team-2", name: "Team 2", score: 0 },
+];
+
+export const DEFAULT_SETTINGS: GameSettings = {
+  pointsPerCorrect: 1,
+  pointsPerSkip: 1,
+  freeSkips: 0,
+  timerDuration: 60,
+};

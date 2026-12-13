@@ -30,7 +30,10 @@ export const Route = createFileRoute("/")({
       { name: "twitter:description", content: siteMetadata.description },
       { name: "twitter:url", content: siteMetadata.origin },
     ],
-    links: [{ rel: "canonical", href: siteMetadata.origin }],
+    links: [
+      { rel: "canonical", href: siteMetadata.origin },
+      { rel: "preload", href: "/cards.json", as: "fetch", crossOrigin: "anonymous" },
+    ],
   }),
   component: HomePage,
 });

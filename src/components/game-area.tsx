@@ -3,7 +3,6 @@
 import { GameCard } from "@/components/game-card";
 import { Rules } from "@/components/rules";
 import { Button } from "@/components/ui/button";
-import { getCardById } from "@/data/taboo-cards";
 import { useGameStore } from "@/stores/game";
 
 type GameAreaProps = {
@@ -13,15 +12,15 @@ type GameAreaProps = {
 };
 
 export function GameArea({ isPaused, onStartRound, onTogglePause }: GameAreaProps) {
+  const deckStatus = useGameStore((s) => s.deckStatus);
   const gameStarted = useGameStore((s) => s.gameStarted);
   const hasPlayed = useGameStore((s) => s.roundNumber > 0);
   const currentCard = useGameStore((s) =>
-    s.currentCardId === null ? undefined : getCardById(s.currentCardId),
+    s.currentCardId === null ? undefined : s.cards[s.currentCardId],
   );
-  const previousCard = useGameStore((s) => {
-    const id = s.previewingPrevious ? s.usedCardIds.at(-2) : undefined;
-    return id === undefined ? undefined : getCardById(id);
-  });
+  const previousCard = useGameStore((s) =>
+    s.previewingPrevious && s.previousCardId !== null ? s.cards[s.previousCardId] : undefined,
+  );
   const onCorrect = useGameStore((s) => s.handleCorrect);
   const onSkip = useGameStore((s) => s.handleSkip);
   if (gameStarted && isPaused) {
@@ -62,27 +61,24 @@ export function GameArea({ isPaused, onStartRound, onTogglePause }: GameAreaProp
     );
   }
 
-  if (!hasPlayed) {
-    return (
-      <section id="main-content" className="space-y-8">
+  return (
+    <section id="main-content" className="space-y-8">
+      {!hasPlayed && (
         <div className="w-full rounded-xl border border-border bg-muted/30 p-5">
           <h2 className="section-label mb-4">How to play</h2>
           <Rules />
         </div>
-        <div className="flex justify-center">
-          <Button size="lg" onClick={onStartRound}>
-            Start round
-          </Button>
-        </div>
-      </section>
-    );
-  }
-
-  return (
-    <section id="main-content" className="flex justify-center">
-      <Button size="lg" onClick={onStartRound}>
-        Start round
-      </Button>
+      )}
+      <div className="text-center">
+        {deckStatus === "failed" && (
+          <p role="alert" className="mb-3 text-sm">
+            Couldn’t load the cards.
+          </p>
+        )}
+        <Button size="lg" loading={deckStatus === "loading"} onClick={onStartRound}>
+          {deckStatus === "failed" ? "Try again" : "Start round"}
+        </Button>
+      </div>
     </section>
   );
 }

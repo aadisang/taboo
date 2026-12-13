@@ -20,7 +20,7 @@ import {
   type SettingsFormValues,
   type Team,
   settingsFormSchema,
-} from "@/types/game";
+} from "@/lib/schemas/game";
 
 type SettingsDialogProps = {
   open: boolean;
