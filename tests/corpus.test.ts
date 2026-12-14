@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vite-plus/test";
 import reviewedExpansion from "../corpus/expansion.json";
-import { expansionCardTuples } from "@/data/expansion-cards";
-import { allCardIds, getCardById, tabooCards } from "@/data/taboo-cards";
+import { expansion } from "@/data/expansion-cards";
+import { cards } from "@/data/cards";
+import { deckSchema } from "@/lib/schemas/deck";
 
 function normalized(text: string): string {
   return text
@@ -12,49 +13,40 @@ function normalized(text: string): string {
 
 describe("playable corpus", () => {
   it("contains unique targets and five distinct, nonempty traps per card", () => {
-    const targets = tabooCards.map((card) => normalized(card.word));
+    const targets = cards.map(([word]) => normalized(word));
     expect(new Set(targets).size).toBe(targets.length);
-    for (const card of tabooCards) {
-      expect(card.word, `target ${card.id}`).toBe(card.word.trim().toUpperCase());
-      expect(normalized(card.word)).not.toBe("");
-      expect(card.tabooWords, card.word).toHaveLength(5);
-      const bans = card.tabooWords.map(normalized);
-      expect(new Set(bans).size, card.word).toBe(5);
-      expect(bans, card.word).not.toContain("");
-      expect(bans, card.word).not.toContain(normalized(card.word));
-      for (const ban of card.tabooWords) {
-        expect(ban, card.word).toBe(ban.trim().toUpperCase());
+    for (const [word, traps] of cards) {
+      expect(word).toBe(word.trim().toUpperCase());
+      expect(normalized(word)).not.toBe("");
+      expect(traps, word).toHaveLength(5);
+      const bans = traps.map(normalized);
+      expect(new Set(bans).size, word).toBe(5);
+      expect(bans, word).not.toContain("");
+      expect(bans, word).not.toContain(normalized(word));
+      for (const ban of traps) {
+        expect(ban, word).toBe(ban.trim().toUpperCase());
       }
     }
   });
 
   it("ships exactly the reviewed expansion without its editorial notes", () => {
-    expect(expansionCardTuples).toEqual(reviewedExpansion.map((row) => [row[1], row[2]]));
-    expect(
-      tabooCards
-        .slice(-expansionCardTuples.length)
-        .map(({ word, tabooWords }) => [word, tabooWords]),
-    ).toEqual(expansionCardTuples);
-    for (const card of tabooCards) {
-      expect(Object.keys(card).sort()).toEqual(["id", "tabooWords", "word"]);
-    }
+    expect(expansion).toEqual(reviewedExpansion.map((row) => [row[1], row[2]]));
+    expect(cards.slice(-expansion.length)).toEqual(expansion);
   });
 
-  it("makes every card reachable through the game's deck and lookup", () => {
-    expect(allCardIds).toEqual(tabooCards.map((card) => card.id));
-    expect(new Set(allCardIds).size).toBe(tabooCards.length);
-    for (const [index, card] of tabooCards.entries()) {
-      expect(card.id).toBe(index);
-      expect(getCardById(card.id)).toBe(card);
-    }
-    expect(getCardById(-1)).toBeUndefined();
-    expect(getCardById(tabooCards.length)).toBeUndefined();
+  it("accepts the reviewed deck and rejects broken releases without dropping rows", () => {
+    expect(deckSchema.parse(cards)).toEqual(cards);
+    const [first] = cards;
+    expect(deckSchema.safeParse([first]).success).toBe(false);
+    expect(deckSchema.safeParse([first, first]).success).toBe(false);
+    expect(deckSchema.safeParse([first, ["NEW", ["A", "B"]]]).success).toBe(false);
+    expect(deckSchema.safeParse([first, ["NEW", ["A", "B", "C", "D", "new"]]]).success).toBe(false);
   });
 
   it("appends new cards after the original ID range", () => {
-    expect(getCardById(0)?.word).toBe("CAT");
-    expect(getCardById(1279)?.word).toBe("SLANT");
-    expect(getCardById(1280)?.word).toBe(expansionCardTuples[0][0]);
-    expect(tabooCards).toHaveLength(1280 + expansionCardTuples.length);
+    expect(cards[0]?.[0]).toBe("CAT");
+    expect(cards[1279]?.[0]).toBe("SLANT");
+    expect(cards[1280]?.[0]).toBe(expansion[0][0]);
+    expect(cards).toHaveLength(1280 + expansion.length);
   });
 });

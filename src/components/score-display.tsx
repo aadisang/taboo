@@ -1,11 +1,13 @@
 "use client";
 
 import { cn } from "@/utils/cn";
+import { useShallow } from "zustand/react/shallow";
 import { useGameStore } from "@/stores/game";
 
 export function ScoreDisplay() {
-  const teams = useGameStore((s) => s.teams);
-  const currentTeamIndex = useGameStore((s) => s.currentTeamIndex);
+  const { teams, currentTeamIndex } = useGameStore(
+    useShallow(({ teams, currentTeamIndex }) => ({ teams, currentTeamIndex })),
+  );
   return (
     <section aria-label="Scoreboard">
       <ul className="flex flex-wrap items-end justify-center gap-x-10 gap-y-6 sm:gap-x-14">

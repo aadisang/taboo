@@ -1,13 +1,23 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { Await, createFileRoute } from "@tanstack/react-router";
+import { createServerFn } from "@tanstack/react-start";
+import { getCookie, setResponseHeader } from "@tanstack/react-start/server";
+import { get } from "@vercel/global-config";
+import { Suspense } from "react";
+import { Banner } from "@/components/banner";
 import { TabooGame } from "@/components/taboo-game";
-import { WordUpdateBanner } from "@/components/word-update-banner";
-import { siteMetadata } from "@/config/site";
-import { getWordUpdateDismissed } from "@/server/word-update";
+import { bannerCookie, siteMetadata } from "@/config/site";
+import { bannerSchema } from "@/lib/schemas/banner";
+
+const getBanner = createServerFn({ method: "GET" }).handler(async () => {
+  setResponseHeader("Cache-Control", "private, no-store");
+  const banner = bannerSchema.safeParse(await get("banner")).data;
+  return banner && banner.id !== getCookie(bannerCookie) ? banner : null;
+});
 
 export const Route = createFileRoute("/")({
   ssr: "data-only",
   pendingMinMs: 0,
-  loader: () => getWordUpdateDismissed(),
+  loader: () => ({ banner: getBanner().catch(() => null) }),
   head: () => ({
     meta: [
       { title: siteMetadata.title },
@@ -20,17 +30,26 @@ export const Route = createFileRoute("/")({
       { name: "twitter:description", content: siteMetadata.description },
       { name: "twitter:url", content: siteMetadata.origin },
     ],
-    links: [{ rel: "canonical", href: siteMetadata.origin }],
+    links: [
+      { rel: "canonical", href: siteMetadata.origin },
+      { rel: "preload", href: "/cards.json", as: "fetch", crossOrigin: "anonymous" },
+    ],
   }),
   component: HomePage,
 });
 
 function HomePage() {
-  const updateDismissed = Route.useLoaderData();
+  const { banner: bannerPromise } = Route.useLoaderData();
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <WordUpdateBanner initiallyDismissed={updateDismissed} />
+      <div className="min-h-12">
+        <Suspense fallback={null}>
+          <Await promise={bannerPromise}>
+            {(banner) => banner && <Banner key={banner.id} {...banner} />}
+          </Await>
+        </Suspense>
+      </div>
       <TabooGame />
     </div>
   );

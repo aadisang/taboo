@@ -2,7 +2,9 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus, X } from "@phosphor-icons/react";
+import { useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
+import { ResetConfirmDialog } from "@/components/dialogs/reset-confirm-dialog";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -14,28 +16,17 @@ import {
 } from "@/components/ui/dialog";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { useGameStore } from "@/stores/game";
-import {
-  type SettingsFormOutput,
-  type SettingsFormValues,
-  type Team,
-  settingsFormSchema,
-} from "@/types/game";
-
-type SettingsDialogProps = {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  onResetRequest: () => void;
-};
+import { settingsFormSchema } from "@/lib/schemas/game";
+import { applySettings, useGameStore } from "@/stores/game";
+import type { SettingsFormOutput, SettingsFormValues, Team } from "@/types/game";
 
 function createTeam(name: string): Team {
   return { id: crypto.randomUUID(), name, score: 0 };
 }
 
-export function SettingsDialog({ open, onOpenChange, onResetRequest }: SettingsDialogProps) {
-  const settings = useGameStore((s) => s.settings);
-  const teams = useGameStore((s) => s.teams);
-  const applySettings = useGameStore((s) => s.applySettings);
+export default function SettingsDialog({ onClose }: { onClose: () => void }) {
+  const [open, setOpen] = useState(true);
+  const { settings, teams } = useGameStore.getState();
 
   const {
     formState: { errors, isSubmitting },
@@ -44,30 +35,21 @@ export function SettingsDialog({ open, onOpenChange, onResetRequest }: SettingsD
     control,
   } = useForm<SettingsFormValues, unknown, SettingsFormOutput>({
     resolver: zodResolver(settingsFormSchema),
-    values: { ...settings, teams },
-    resetOptions: { keepDirtyValues: false },
+    defaultValues: { ...settings, teams },
   });
 
   const { append, fields, remove } = useFieldArray({ control, name: "teams" });
 
-  const onSubmit = handleSubmit((values) => {
-    applySettings({
-      settings: {
-        pointsPerCorrect: values.pointsPerCorrect,
-        pointsPerSkip: values.pointsPerSkip,
-        freeSkips: values.freeSkips,
-        timerDuration: values.timerDuration,
-      },
-      teams: values.teams,
-    });
-    onOpenChange(false);
+  const onSubmit = handleSubmit(({ teams, ...settings }) => {
+    applySettings({ settings, teams });
+    setOpen(false);
   });
 
   const canRemoveTeam = fields.length > 2;
   const canAddTeam = fields.length < 8;
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={setOpen} onClose={onClose}>
       <DialogPopup>
         <DialogTitle className="sr-only">Settings</DialogTitle>
 
@@ -181,15 +163,7 @@ export function SettingsDialog({ open, onOpenChange, onResetRequest }: SettingsD
           </DialogPanel>
 
           <DialogFooter className="justify-between">
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={onResetRequest}
-              className="text-destructive-foreground"
-            >
-              Reset game
-            </Button>
+            <ResetConfirmDialog onReset={() => setOpen(false)} />
             <div className="flex flex-wrap items-center gap-2">
               <DialogClose render={<Button variant="outline" size="sm" />}>Cancel</DialogClose>
               <Button type="submit" size="sm" disabled={isSubmitting}>

@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { useGameStore } from "@/stores/game";
+import { resetGame } from "@/stores/game";
 import {
   Dialog,
   DialogClose,
@@ -10,17 +10,17 @@ import {
   DialogHeader,
   DialogPopup,
   DialogTitle,
+  DialogTrigger,
 } from "@/components/ui/dialog";
 
-type ResetConfirmDialogProps = {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-};
-
-export function ResetConfirmDialog({ open, onOpenChange }: ResetConfirmDialogProps) {
-  const resetGame = useGameStore((s) => s.resetGame);
+export function ResetConfirmDialog({ onReset }: { onReset: () => void }) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog>
+      <DialogTrigger
+        render={<Button variant="ghost" size="sm" className="text-destructive-foreground" />}
+      >
+        Reset game
+      </DialogTrigger>
       <DialogPopup>
         <DialogHeader>
           <DialogTitle>Reset game?</DialogTitle>
@@ -31,16 +31,15 @@ export function ResetConfirmDialog({ open, onOpenChange }: ResetConfirmDialogPro
         </DialogHeader>
         <DialogFooter>
           <DialogClose render={<Button variant="outline" size="sm" />}>Cancel</DialogClose>
-          <Button
-            variant="destructive"
-            size="sm"
+          <DialogClose
+            render={<Button variant="destructive" size="sm" />}
             onClick={() => {
               resetGame();
-              onOpenChange(false);
+              onReset();
             }}
           >
             Reset game
-          </Button>
+          </DialogClose>
         </DialogFooter>
       </DialogPopup>
     </Dialog>

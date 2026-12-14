@@ -3,6 +3,8 @@ const siteOrigin = (import.meta.env.VITE_SITE_URL ?? "https://taboo.aadisanghvi.
   "",
 );
 
+export const bannerCookie = "taboo-dismissed-update";
+
 export const siteMetadata = {
   origin: siteOrigin,
   name: "Taboo",
