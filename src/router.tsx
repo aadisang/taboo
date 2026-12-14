@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
+import "@/lib/analytics";
 import { routeTree } from "./routeTree.gen";
 
 export function getRouter() {

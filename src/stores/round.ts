@@ -1,6 +1,8 @@
 import { castDraft } from "immer";
+import { trackFeature } from "@/lib/analytics";
+import { trackCard, trackEnd, trackStart } from "@/lib/game-analytics";
 import type { Deck } from "@/types/cards";
-import type { GameState } from "@/types/game";
+import type { GameState, InputMethod } from "@/types/game";
 import { shuffle } from "@/utils/shuffle";
 import { useGameStore } from "./game";
 
@@ -26,9 +28,9 @@ function draw(state: GameState, size: number) {
   return next;
 }
 
-export function startRound({ version, cards }: Deck) {
+export function startRound({ version, cards }: Deck, input: InputMethod = "button") {
+  if (useGameStore.getState().round) return;
   useGameStore.setState((state) => {
-    if (state.round) return;
     if (state.deckVersion !== version) {
       state.deckVersion = version;
       state.usedCardIds = [];
@@ -44,39 +46,47 @@ export function startRound({ version, cards }: Deck) {
     };
     state.roundNumber++;
   });
+  trackStart(useGameStore.getState(), input);
 }
 
 export function endRound() {
+  const game = useGameStore.getState();
+  if (!game.round) return;
   useGameStore.setState((state) => {
-    if (!state.round) return;
     state.currentTeamIndex = (state.currentTeamIndex + 1) % state.teams.length;
     state.round = null;
   });
+  trackEnd(game, "timeout");
 }
 
 export function togglePrevious() {
   useGameStore.setState(({ round }) => {
     if (round && round.previous !== null) round.previewing = !round.previewing;
   });
+  if (useGameStore.getState().round?.previewing) trackFeature("previous", "shortcut");
 }
 
-function play(result: "correct" | "skip") {
+function play(result: "correct" | "skip", input: InputMethod) {
+  const before = useGameStore.getState();
+  let points = 0;
   useGameStore.setState((state) => {
     const { round, settings } = state;
     const team = state.teams[state.currentTeamIndex];
     if (!round || !team) return;
 
     if (result === "correct") {
-      team.score += settings.pointsPerCorrect;
+      points = settings.pointsPerCorrect;
     } else {
-      if (round.skips >= settings.freeSkips) team.score -= settings.pointsPerSkip;
+      if (round.skips >= settings.freeSkips) points = -settings.pointsPerSkip;
       round.skips++;
     }
+    team.score += points;
     round.previous = round.current;
     round.current = draw(state, round.cards.length);
     round.previewing = false;
   });
+  trackCard(before, result, input, points);
 }
 
-export const correct = () => play("correct");
-export const skip = () => play("skip");
+export const correct = (input: InputMethod = "button") => play("correct", input);
+export const skip = (input: InputMethod = "button") => play("skip", input);

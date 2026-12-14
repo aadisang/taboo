@@ -44,10 +44,10 @@ export function GameArea({ deckStatus, isPaused, onStartRound, onTogglePause }: 
       <section id="main-content">
         <GameCard card={current} />
         <div className="mt-10 grid grid-cols-2 gap-2">
-          <Button variant="outline" size="lg" onClick={skip}>
+          <Button variant="outline" size="lg" onClick={() => skip()}>
             Skip
           </Button>
-          <Button size="lg" onClick={correct}>
+          <Button size="lg" onClick={() => correct()}>
             Correct
           </Button>
         </div>

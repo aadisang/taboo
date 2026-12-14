@@ -7,6 +7,7 @@ export type GameSettings = z.infer<typeof gameSettingsSchema>;
 export type SettingsFormValues = z.input<typeof settingsFormSchema>;
 export type SettingsFormOutput = z.output<typeof settingsFormSchema>;
 export type SettingsUpdate = { settings: GameSettings; teams: Team[] };
+export type InputMethod = "button" | "shortcut";
 
 export type Round = {
   current: number;
