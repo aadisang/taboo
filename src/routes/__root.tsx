@@ -1,7 +1,6 @@
 /// <reference types="vite/client" />
 
 import { HeadContent, Outlet, Scripts, createRootRoute } from "@tanstack/react-router";
-import { Analytics } from "@vercel/analytics/react";
 import { absoluteUrl, siteMetadata } from "@/config/site";
 import { structuredData } from "@/config/structured-data";
 import appCss from "../styles.css?url";
@@ -102,7 +101,6 @@ function RootComponent() {
         <div className="relative isolate min-h-svh">
           <Outlet />
         </div>
-        <Analytics />
         <Scripts />
       </body>
     </html>

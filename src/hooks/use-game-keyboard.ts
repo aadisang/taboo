@@ -17,7 +17,7 @@ export function useGameKeyboard(
           // score a card they can't see.
           {
             hotkey: "Space",
-            callback: active ? correct : start,
+            callback: () => (active ? correct("shortcut") : start("shortcut")),
             options: {
               enabled: !isPaused,
               meta: {
@@ -28,7 +28,7 @@ export function useGameKeyboard(
           },
           {
             hotkey: "S",
-            callback: skip,
+            callback: () => skip("shortcut"),
             options: {
               enabled: active && !isPaused,
               meta: { name: "Skip", description: "Skip the current card" },
@@ -36,7 +36,7 @@ export function useGameKeyboard(
           },
           {
             hotkey: "P",
-            callback: togglePause,
+            callback: () => togglePause("shortcut"),
             options: {
               enabled: active,
               meta: { name: "Pause", description: "Pause or resume the round" },

@@ -19,6 +19,7 @@ export const Route = createFileRoute("/cards.json")({
         const headers = {
           "Content-Type": "application/json; charset=utf-8",
           "Cache-Control": cards ? "public, max-age=60, s-maxage=60" : "no-store",
+          "X-Deck-Source": cards ? "remote" : "fallback",
           ETag: etag,
         };
         if (request.headers.get("If-None-Match") === etag) {

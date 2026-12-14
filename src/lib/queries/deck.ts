@@ -4,7 +4,10 @@ import { deckKeys } from "./keys";
 
 export const deckQuery = queryOptions({
   queryKey: deckKeys.current(),
-  queryFn: ({ signal }) => fetchDeck(signal),
+  queryFn: ({ signal, client, queryKey }) => {
+    const state = client.getQueryState(queryKey);
+    return fetchDeck(signal, Boolean(state?.fetchFailureCount || state?.errorUpdateCount));
+  },
   staleTime: "static",
   retry: 1,
 });
