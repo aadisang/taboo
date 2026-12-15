@@ -1,9 +1,7 @@
-"use client";
-
 import { XIcon } from "@phosphor-icons/react";
+import { GameRules } from "@/components/game/game-rules";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogPanel, DialogPopup, DialogTitle } from "@/components/ui/dialog";
-import { Rules } from "@/components/rules";
 
 export default function HelpDialog({ onClose }: { onClose: () => void }) {
   return (
@@ -16,7 +14,7 @@ export default function HelpDialog({ onClose }: { onClose: () => void }) {
           </DialogClose>
         </header>
         <DialogPanel className="px-6 pt-0 pb-6">
-          <Rules />
+          <GameRules />
         </DialogPanel>
       </DialogPopup>
     </Dialog>

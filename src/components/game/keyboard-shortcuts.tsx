@@ -1,8 +1,6 @@
-"use client";
-
 import { baseShortcuts, pausedShortcuts } from "@/config/shortcuts";
 
-export function KeyboardShortcuts({ isPaused = false }: { isPaused?: boolean }) {
+export function KeyboardShortcuts({ isPaused }: { isPaused: boolean }) {
   const shortcuts = isPaused ? [...baseShortcuts, ...pausedShortcuts] : baseShortcuts;
   return (
     <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-muted-foreground">

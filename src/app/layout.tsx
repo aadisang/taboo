@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   publisher: site.name,
   alternates: { canonical: site.origin },
   robots: site.robots,
-  appleWebApp: { capable: true, title: site.shortTitle, statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: site.name, statusBarStyle: "black-translucent" },
   formatDetection: { telephone: false },
   manifest: "/site.webmanifest",
   icons: {

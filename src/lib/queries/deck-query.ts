@@ -1,5 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
-import { fetchDeck } from "@/lib/api/deck";
+import { fetchDeck } from "@/lib/api/fetch-deck";
 import { deckKeys } from "./keys";
 
 export const deckQuery = queryOptions({
