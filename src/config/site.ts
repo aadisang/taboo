@@ -1,7 +1,4 @@
-const siteOrigin = (import.meta.env.VITE_SITE_URL ?? "https://taboo.aadisanghvi.com").replace(
-  /\/+$/,
-  "",
-);
+const siteOrigin = (process.env.SITE_URL ?? "https://taboo.aadisanghvi.com").replace(/\/+$/, "");
 
 export const bannerCookie = "taboo-dismissed-update";
 

@@ -12,13 +12,13 @@ Play Taboo online for free in your browser. Split into teams, describe the card,
 
 ```bash
 vp install
-vp dev
+vp run dev
 ```
 
 ## Tech Stack
 
 - React 19
-- TanStack Router
+- Next.js App Router
 - Tailwind CSS v4
 - Zustand
 - Vite+

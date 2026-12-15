@@ -6,7 +6,7 @@ import { cn } from "@/utils/cn";
 
 export type InputProps = Omit<
   InputPrimitive.Props & React.RefAttributes<HTMLInputElement>,
-  "size"
+  "size" | "tw"
 > & {
   size?: "sm" | "default" | "lg" | number;
   unstyled?: boolean;
