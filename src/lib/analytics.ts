@@ -1,26 +1,28 @@
+import type { PostHog } from "posthog-js/dist/module.slim.no-external";
 import type { InputMethod } from "@/types/game";
 
-const token = import.meta.env.VITE_PUBLIC_POSTHOG_PROJECT_TOKEN;
-export const analyticsEnabled = !import.meta.env.SSR && Boolean(token);
+const token = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
+export const analyticsEnabled = Boolean(token);
+let client: Promise<PostHog | null> | undefined;
 
-// Start loading before hydration, without delaying the game or losing early events.
-const client = analyticsEnabled
-  ? import("posthog-js/dist/module.slim.no-external")
-      .then(({ default: posthog }) => {
-        posthog.init(token, {
-          api_host: import.meta.env.VITE_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com",
-          defaults: "2026-08-30",
-          capture_pageview: true,
-          persistence: "sessionStorage",
-          person_profiles: "never",
-          autocapture: false,
-          disable_session_recording: true,
-          advanced_disable_flags: true,
-        });
-        return posthog;
-      })
-      .catch(() => null)
-  : null;
+async function loadPostHog(projectToken: string) {
+  const { default: posthog } = await import("posthog-js/dist/module.slim.no-external");
+  posthog.init(projectToken, {
+    api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com",
+    defaults: "2026-08-30",
+    capture_pageview: true,
+    persistence: "sessionStorage",
+    person_profiles: "never",
+    autocapture: false,
+    disable_session_recording: true,
+    advanced_disable_flags: true,
+  });
+  return posthog;
+}
+
+export function initAnalytics() {
+  if (token) client ??= loadPostHog(token).catch(() => null);
+}
 
 export function capture(
   event:
