@@ -1,15 +1,8 @@
-"use client";
-
 import { gameRules } from "@/config/rules";
-import { cn } from "@/utils/cn";
 
-interface RulesProps {
-  className?: string;
-}
-
-export function Rules({ className }: RulesProps) {
+export function GameRules() {
   return (
-    <ol className={cn("space-y-3.5", className)}>
+    <ol className="space-y-3.5">
       {gameRules.map((rule, index) => (
         <li key={rule.title} className="flex items-start gap-3">
           <span

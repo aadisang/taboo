@@ -1,15 +1,8 @@
-export type Shortcut = {
-  readonly key: string;
-  readonly label: string;
-};
-
-export const baseShortcuts: readonly Shortcut[] = [
+export const baseShortcuts = [
   { key: "Space", label: "Correct" },
   { key: "S", label: "Skip" },
   { key: "P", label: "Pause" },
   { key: "?", label: "Help" },
-];
+] as const;
 
-// Shown only while the current round is paused — Backspace previews the
-// previous card and is only active in that state to avoid mis-presses.
-export const pausedShortcuts: readonly Shortcut[] = [{ key: "Backspace", label: "Previous" }];
+export const pausedShortcuts = [{ key: "Backspace", label: "Previous" }] as const;

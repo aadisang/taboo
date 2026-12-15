@@ -5,10 +5,8 @@ export const bannerCookie = "taboo-dismissed-update";
 export const siteMetadata = {
   origin: siteOrigin,
   name: "Taboo",
-  shortTitle: "Taboo",
   title: "Play Taboo Online | Free Party Word Game",
   socialTitle: "Play Taboo Online",
-  tagline: "Free browser-based forbidden word party game",
   description:
     "Play Taboo online for free in your browser. Split into teams, describe the card, avoid the five forbidden words, and race the timer at parties or game night.",
   shortDescription:
@@ -47,10 +45,4 @@ export const siteMetadata = {
   robots: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
 } as const;
 
-export const absoluteUrl = (path = "/") =>
-  path.startsWith("http")
-    ? path
-    : `${siteMetadata.origin}${path.startsWith("/") ? path : `/${path}`}`;
-
-export const formatTitle = (page?: string) =>
-  page ? `${page} | ${siteMetadata.name}` : siteMetadata.title;
+export const absoluteUrl = (path = "/") => new URL(path, siteOrigin).href;

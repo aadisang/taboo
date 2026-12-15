@@ -1,12 +1,6 @@
-"use client";
-
 import type { Card } from "@/types/cards";
 
-interface GameCardProps {
-  card: Card;
-}
-
-export function GameCard({ card: { word, traps } }: GameCardProps) {
+export function GameCard({ card: { word, traps } }: { card: Card }) {
   return (
     <article className="text-center">
       <h2 className="text-4xl font-semibold tracking-tight text-balance wrap-break-word sm:text-5xl">

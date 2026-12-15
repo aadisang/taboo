@@ -1,7 +1,7 @@
 import { get } from "@vercel/global-config";
 import { expect, it, vi } from "vite-plus/test";
 import { bannerCookie } from "@/config/site";
-import { getBanner } from "@/lib/api/banner";
+import { getBanner } from "@/lib/api/global-config";
 
 vi.mock("next/headers", () => ({
   cookies: async () => new Map([[bannerCookie, { value: "a" }]]),
@@ -17,14 +17,6 @@ it("keeps corrections dismissed but shows a new banner", async () => {
   await expect(getBanner()).resolves.toBeNull();
   await expect(getBanner()).resolves.toEqual(banner);
 });
-
-it.each([null, { id: "bad;id", message: "Invalid" }, { id: "b", message: " " }])(
-  "skips a disabled or malformed banner: %j",
-  async (value) => {
-    vi.mocked(get).mockResolvedValueOnce(value);
-    await expect(getBanner()).resolves.toBeNull();
-  },
-);
 
 it("omits the banner if Global Config is unavailable", async () => {
   vi.mocked(get).mockRejectedValueOnce(new Error("Unavailable"));

@@ -1,17 +1,13 @@
-"use client";
-
 import { GearIcon, QuestionIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
-import { formatGameTime } from "@/utils/time";
-import { useGameStore } from "@/stores/game";
+import { useSecondsLeft } from "@/stores/countdown-store";
+import { useGameStore } from "@/stores/game-store";
+import type { GameHeaderProps } from "@/types/game-ui";
+import { formatGameTime } from "@/utils/format-game-time";
 
-type GameHeaderProps = {
-  timeRemaining: number | null;
-  onOpenSettings: () => void;
-  onOpenHelp: () => void;
-};
-
-export function GameHeader({ timeRemaining, onOpenSettings, onOpenHelp }: GameHeaderProps) {
+export function GameHeader({ onOpenSettings, onOpenHelp }: GameHeaderProps) {
+  const seconds = useSecondsLeft();
+  const time = seconds === null ? null : formatGameTime(seconds);
   const label = useGameStore((s) => (s.roundNumber ? s.teams[s.currentTeamIndex]?.name : "Taboo"));
 
   return (
@@ -20,13 +16,13 @@ export function GameHeader({ timeRemaining, onOpenSettings, onOpenHelp }: GameHe
         <bdi>{label}</bdi>
       </h1>
       <div className="flex max-w-full flex-wrap items-center gap-1">
-        {timeRemaining !== null ? (
+        {time !== null ? (
           <span
             role="timer"
-            aria-label={`Time remaining ${formatGameTime(timeRemaining)}`}
+            aria-label={`Time remaining ${time}`}
             className="me-3 tabular text-sm text-foreground"
           >
-            {formatGameTime(timeRemaining)}
+            {time}
           </span>
         ) : null}
         <Button
@@ -50,7 +46,7 @@ export function GameHeader({ timeRemaining, onOpenSettings, onOpenHelp }: GameHe
         </Button>
       </div>
       <span role="status" className="sr-only">
-        {timeRemaining === 10 ? "10 seconds remaining" : ""}
+        {seconds === 10 ? "10 seconds remaining" : ""}
       </span>
     </header>
   );

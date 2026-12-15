@@ -5,7 +5,7 @@ import { cards } from "@/data/cards";
 
 vi.mock("@vercel/global-config", () => ({ get: vi.fn() }));
 
-const url = "https://taboo.aadisanghvi.com/cards.json";
+const url = "https://example.com/cards.json";
 
 it("revalidates a cached deck by content and serves a new release when it changes", async () => {
   vi.mocked(get)
@@ -28,7 +28,7 @@ it("revalidates a cached deck by content and serves a new release when it change
 });
 
 it("serves the approved fallback without caching a broken release", async () => {
-  vi.mocked(get).mockResolvedValueOnce([["INVALID", []]]);
+  vi.mocked(get).mockResolvedValueOnce([...cards, cards[0]]);
   const response = await GET(new Request(url));
   expect(response.headers.get("X-Deck-Source")).toBe("fallback");
   expect(response.headers.get("Cache-Control")).toBe("no-store");

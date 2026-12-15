@@ -11,3 +11,13 @@ export const DEFAULT_SETTINGS: GameSettings = {
   freeSkips: 0,
   timerDuration: 60,
 };
+
+export const SETTINGS_FIELDS = [
+  { name: "timerDuration", label: "Round (sec)" },
+  { name: "freeSkips", label: "Free skips" },
+  { name: "pointsPerCorrect", label: "Correct" },
+  { name: "pointsPerSkip", label: "Skip penalty" },
+] as const;
+
+export const MIN_TEAMS = 2;
+export const MAX_TEAMS = 8;

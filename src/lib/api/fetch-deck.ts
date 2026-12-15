@@ -1,4 +1,4 @@
-import { capture } from "@/lib/analytics";
+import { capture } from "@/lib/analytics/posthog";
 import type { CardRow, Deck } from "@/types/cards";
 
 export async function fetchDeck(signal: AbortSignal, retry: boolean): Promise<Deck> {

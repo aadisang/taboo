@@ -1,5 +1,5 @@
 import type { PostHog } from "posthog-js/dist/module.slim.no-external";
-import type { InputMethod } from "@/types/game";
+import type { AnalyticsEvent } from "@/types/analytics";
 
 const token = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
 export const analyticsEnabled = Boolean(token);
@@ -25,16 +25,7 @@ export function initAnalytics() {
 }
 
 export function capture(
-  event:
-    | "game_started"
-    | "round_started"
-    | "round_completed"
-    | "round_abandoned"
-    | "card_played"
-    | "settings_saved"
-    | "feature_used"
-    | "banner_interaction"
-    | "deck_loaded",
+  event: AnalyticsEvent,
   properties: Record<string, string | number | boolean | null>,
 ) {
   void client?.then((posthog) =>
@@ -46,11 +37,4 @@ export function capture(
         : undefined,
     ),
   );
-}
-
-export function trackFeature(
-  feature: "help" | "settings" | "reset" | "previous" | "pause",
-  input: InputMethod,
-) {
-  capture("feature_used", { feature, input });
 }

@@ -2,9 +2,8 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { immer } from "zustand/middleware/immer";
 import { DEFAULT_SETTINGS, DEFAULT_TEAMS } from "@/config/game";
-import { trackFeature } from "@/lib/analytics";
-import { trackEnd, trackSettings } from "@/lib/game-analytics";
-import type { GameState, SettingsUpdate } from "@/types/game";
+import type { GameState } from "@/types/game";
+import type { RoundStatus } from "@/types/round";
 
 export const useGameStore = create<GameState>()(
   persist(
@@ -32,19 +31,7 @@ export const useGameStore = create<GameState>()(
   ),
 );
 
-export function applySettings({ settings, teams }: SettingsUpdate) {
-  const before = useGameStore.getState();
-  useGameStore.setState((state) => {
-    state.settings = settings;
-    state.teams = teams;
-    if (state.currentTeamIndex >= teams.length) state.currentTeamIndex = 0;
-  });
-  trackSettings(before, { settings, teams });
-}
-
-export function resetGame() {
-  const before = useGameStore.getState();
-  useGameStore.setState(({ settings }) => ({ ...useGameStore.getInitialState(), settings }));
-  trackEnd(before, "reset");
-  trackFeature("reset", "button");
+export function selectRoundStatus({ round }: GameState): RoundStatus {
+  if (!round) return "idle";
+  return round.timer.pausedAt === null ? "playing" : "paused";
 }
