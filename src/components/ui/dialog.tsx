@@ -20,8 +20,6 @@ export function Dialog({
   );
 }
 
-export const DialogPortal: typeof DialogPrimitive.Portal = DialogPrimitive.Portal;
-
 export function DialogTrigger(props: DialogPrimitive.Trigger.Props): React.ReactElement {
   return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />;
 }
@@ -30,7 +28,7 @@ export function DialogClose(props: DialogPrimitive.Close.Props): React.ReactElem
   return <DialogPrimitive.Close data-slot="dialog-close" {...props} />;
 }
 
-export function DialogBackdrop({
+function DialogBackdrop({
   className,
   ...props
 }: DialogPrimitive.Backdrop.Props): React.ReactElement {
@@ -51,7 +49,7 @@ export function DialogPopup({
   ...props
 }: DialogPrimitive.Popup.Props): React.ReactElement {
   return (
-    <DialogPortal>
+    <DialogPrimitive.Portal>
       <DialogBackdrop />
       <DialogPrimitive.Popup
         className={cn(
@@ -61,7 +59,7 @@ export function DialogPopup({
         data-slot="dialog-popup"
         {...props}
       />
-    </DialogPortal>
+    </DialogPrimitive.Portal>
   );
 }
 
@@ -139,5 +137,3 @@ export function DialogDescription({
     />
   );
 }
-
-export { DialogPrimitive };

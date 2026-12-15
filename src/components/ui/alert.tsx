@@ -64,7 +64,7 @@ export function AlertTitle({ className, ...props }: ComponentProps<"div">) {
   return <div data-slot="alert-title" className={cn("font-medium", className)} {...props} />;
 }
 
-export function AlertAction({ className, ...props }: ComponentProps<"div">) {
+function AlertAction({ className, ...props }: ComponentProps<"div">) {
   return (
     <div data-slot="alert-action" className={cn("flex items-center gap-1", className)} {...props} />
   );

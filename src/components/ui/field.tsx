@@ -27,19 +27,6 @@ export function FieldLabel({
   );
 }
 
-export function FieldDescription({
-  className,
-  ...props
-}: FieldPrimitive.Description.Props): React.ReactElement {
-  return (
-    <FieldPrimitive.Description
-      className={cn("text-muted-foreground text-xs", className)}
-      data-slot="field-description"
-      {...props}
-    />
-  );
-}
-
 export function FieldError({
   className,
   ...props
@@ -52,5 +39,3 @@ export function FieldError({
     />
   );
 }
-
-export { FieldPrimitive };

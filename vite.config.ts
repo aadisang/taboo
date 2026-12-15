@@ -1,15 +1,8 @@
-import { tanstackStart } from "@tanstack/react-start/plugin/vite";
-import tailwindcss from "@tailwindcss/vite";
-import react from "@vitejs/plugin-react";
-import { nitro } from "nitro/vite";
-import { defineConfig, lazyPlugins } from "vite-plus";
+import { defineConfig } from "vite-plus";
 
-export default defineConfig(({ mode }) => ({
+export default defineConfig({
   staged: {
     "*": "vp check --fix",
-  },
-  fmt: {
-    ignorePatterns: ["src/routeTree.gen.ts"],
   },
   lint: {
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
@@ -21,27 +14,7 @@ export default defineConfig(({ mode }) => ({
     globals: false,
     include: ["tests/**/*.test.{ts,tsx}"],
   },
-  server: {
-    port: 3000,
-  },
   resolve: {
     tsconfigPaths: true,
   },
-  optimizeDeps: {
-    include: ["react-timer-hook"],
-  },
-  plugins:
-    mode === "test"
-      ? []
-      : (lazyPlugins(() => [
-          tailwindcss(),
-          tanstackStart({
-            srcDirectory: "src",
-            router: {
-              routesDirectory: "routes",
-            },
-          }),
-          react(),
-          nitro(),
-        ]) ?? []),
-}));
+});

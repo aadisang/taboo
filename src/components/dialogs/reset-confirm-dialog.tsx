@@ -1,7 +1,4 @@
-"use client";
-
 import { Button } from "@/components/ui/button";
-import { resetGame } from "@/stores/game";
 import {
   Dialog,
   DialogClose,
@@ -12,6 +9,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { resetGame } from "@/lib/game/game-actions";
 
 export function ResetConfirmDialog({ onReset }: { onReset: () => void }) {
   return (

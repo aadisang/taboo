@@ -1,9 +1,4 @@
-export type Rule = {
-  readonly title: string;
-  readonly body: string;
-};
-
-export const gameRules: readonly Rule[] = [
+export const gameRules = [
   {
     title: "Describe the word",
     body: "One player is the clue-giver. They see the card and help their team guess the big word on top.",
