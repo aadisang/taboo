@@ -26,7 +26,7 @@ def normalized(text):
 
 def read_legacy_cards():
     text = (ROOT / "src/data/cards.ts").read_text()
-    # The legacy deck is a literal tuple list. Runtime integration is checked in Vitest.
+    # The legacy deck is a literal tuple list.
     return [
         (word, json.loads(f"[{bans}]"))
         for word, bans in re.findall(r'\[\s*"([^"]+)",\s*\[([^\]]+)\]\s*,?\s*\]', text)

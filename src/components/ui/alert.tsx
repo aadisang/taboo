@@ -1,8 +1,8 @@
 import { X } from "@phosphor-icons/react";
 import { cva, type VariantProps } from "class-variance-authority";
+import { clsx } from "clsx";
 import { useState, type ComponentProps, type MouseEventHandler } from "react";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/utils/cn";
 
 // Coss Alert composition, with a compact page-wide announcement variant.
 const alertVariants = cva("relative grid w-full text-foreground", {
@@ -36,7 +36,7 @@ export function Alert({
     <div
       role="alert"
       data-slot="alert"
-      className={cn(alertVariants({ variant }), className)}
+      className={alertVariants({ variant, className })}
       {...props}
     >
       {children}
@@ -44,8 +44,8 @@ export function Alert({
         <AlertAction className="justify-self-end">
           <Button
             variant="ghost"
-            size="icon"
-            className="size-11 rounded-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-4 focus-visible:outline-foreground focus-visible:ring-0 active:bg-foreground/10 sm:size-11"
+            size="icon-lg"
+            className="rounded-none! focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-4 focus-visible:outline-foreground focus-visible:ring-0! active:bg-foreground/10"
             aria-label={dismissLabel}
             onClick={(event) => {
               setDismissed(true);
@@ -61,11 +61,15 @@ export function Alert({
 }
 
 export function AlertTitle({ className, ...props }: ComponentProps<"div">) {
-  return <div data-slot="alert-title" className={cn("font-medium", className)} {...props} />;
+  return <div data-slot="alert-title" className={clsx("font-medium", className)} {...props} />;
 }
 
 function AlertAction({ className, ...props }: ComponentProps<"div">) {
   return (
-    <div data-slot="alert-action" className={cn("flex items-center gap-1", className)} {...props} />
+    <div
+      data-slot="alert-action"
+      className={clsx("flex items-center gap-1", className)}
+      {...props}
+    />
   );
 }

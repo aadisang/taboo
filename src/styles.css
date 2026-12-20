@@ -1,4 +1,6 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
+@source "./app";
+@source "./components";
 
 /* ───────────────────────────────────────────────────────────────────────── */
 /* Design tokens                                                             */
@@ -8,26 +10,17 @@
 /*   2. Semantic — intent-named CSS vars (background, muted-foreground).     */
 /*      Exposed to Tailwind through `@theme inline` so they autocomplete     */
 /*      as `bg-background`, `text-muted-foreground`, etc.                    */
-/*   3. Utility classes — reusable component patterns (.kbd, .focus-ring).   */
+/*   3. Utility classes — reusable component patterns (.kbd, .tabular).      */
 /*                                                                           */
 /* Components MUST NOT introduce arbitrary values (`text-[10px]`,            */
 /* `bg-[var(--anything)]`). If a value isn't yet a token, add it here.       */
 /* ───────────────────────────────────────────────────────────────────────── */
 
-@font-face {
-  font-family: "Satoshi";
-  src: url("/fonts/Satoshi-Variable.woff2") format("woff2");
-  font-weight: 300 900;
-  font-display: optional;
-}
-
 @custom-variant pointer-fine (@media (hover: hover) and (pointer: fine));
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --font-sans:
-    "Satoshi", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    sans-serif;
+  --font-sans: var(--font-satoshi), ui-sans-serif, system-ui, sans-serif;
 
   /* Type scale — locked to 5 sizes; do not invent more. */
   --text-xs: 0.75rem; /* 12 — labels, kbd, captions */
@@ -137,27 +130,98 @@
 }
 
 @layer utilities {
-  /* Focus ring — double-ring with bg offset, matches portfolio */
-  .focus-ring {
-    border-radius: var(--radius-sm);
+  /* A saved game replaces the default teams and rules as soon as Zustand hydrates. */
+  html[data-saved-game] main[data-initial] {
+    h1,
+    footer {
+      visibility: hidden;
+    }
 
-    &:focus-visible {
-      outline: 2px solid var(--ring);
-      outline-offset: 2px;
-      box-shadow:
-        0 0 0 2px var(--background),
-        0 0 0 4px var(--ring);
+    .game-content > section {
+      display: none;
+    }
+
+    .restoring {
+      display: block;
     }
   }
 
-  /* Muted text link — used for back-nav and footer links */
-  .link-muted {
-    color: var(--muted-foreground);
-    transition: color var(--duration-base) var(--ease-out);
+  /* Keep the scoreboard in place when the timer expires or play pauses. */
+  .round-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 22rem;
 
-    @media (hover: hover) and (pointer: fine) {
-      &:hover {
-        color: var(--foreground);
+    @media (width < 40rem) {
+      article h2 {
+        min-height: 2lh;
+      }
+    }
+
+    @media (width >= 40rem) {
+      min-height: 24rem;
+    }
+  }
+
+  @media (height < 40rem) and (width < 40rem) {
+    .game-content:has(.round-panel) {
+      gap: 1rem;
+    }
+
+    .round-panel {
+      min-height: 20rem;
+
+      article h2 {
+        font-size: var(--text-3xl);
+        line-height: 1.1;
+      }
+
+      article ul {
+        gap: 0;
+      }
+    }
+  }
+
+  /* On short landscape screens keep the word, traps and controls together above the scores. */
+  @media (width >= 32rem) and (height <= 30rem) {
+    main {
+      header {
+        margin-bottom: 0.5rem;
+      }
+
+      .round-panel {
+        order: -1;
+        min-height: 12rem;
+        padding-bottom: 0;
+      }
+
+      article {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: center;
+        column-gap: 1rem;
+
+        h2 {
+          grid-row: span 2;
+          font-size: var(--text-3xl);
+          line-height: 1.1;
+        }
+
+        div,
+        ul {
+          margin-top: 0;
+        }
+
+        ul {
+          gap: 0;
+          font-size: var(--text-base);
+          line-height: 1.4;
+        }
+      }
+
+      .round-panel > div {
+        margin-top: 0.75rem;
       }
     }
   }
@@ -185,11 +249,5 @@
     font-variant-numeric: tabular-nums;
     line-height: 1;
     color: var(--foreground);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .link-muted {
-      transition-duration: 0s !important;
-    }
   }
 }

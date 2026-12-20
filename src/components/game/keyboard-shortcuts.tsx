@@ -1,10 +1,10 @@
-import { baseShortcuts, pausedShortcuts } from "@/config/shortcuts";
+import { shortcuts } from "@/config/shortcuts";
+import type { RoundStatus } from "@/types/round";
 
-export function KeyboardShortcuts({ isPaused }: { isPaused: boolean }) {
-  const shortcuts = isPaused ? [...baseShortcuts, ...pausedShortcuts] : baseShortcuts;
+export function KeyboardShortcuts({ status }: { status: RoundStatus }) {
   return (
     <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
-      {shortcuts.map(({ key, label }) => (
+      {shortcuts[status].map(({ key, label }) => (
         <li key={label} className="flex items-center gap-2">
           <kbd className="kbd">{key}</kbd>
           <span>{label}</span>

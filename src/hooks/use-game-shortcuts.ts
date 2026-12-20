@@ -22,7 +22,7 @@ export function useGameShortcuts({ status, enabled, onStart, onHelp }: GameShort
       },
       {
         hotkey: "Backspace",
-        callback: togglePrevious,
+        callback: () => togglePrevious("shortcut"),
         options: { enabled: enabled && status === "paused" },
       },
       { hotkey: { key: "/", shift: true }, callback: onHelp, options: { enabled } },

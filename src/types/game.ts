@@ -9,13 +9,16 @@ export type SettingsFormOutput = z.output<typeof settingsFormSchema>;
 export type SettingsUpdate = { settings: GameSettings; teams: Team[] };
 export type InputMethod = "button" | "shortcut";
 
-export type GameState = {
+export type CardHistory = {
+  usedCardIds: number[];
+  remaining: number[];
+};
+
+export type GameState = CardHistory & {
   settings: GameSettings;
   teams: Team[];
   currentTeamIndex: number;
   roundNumber: number;
   round: Round | null;
   deckVersion: string | null;
-  usedCardIds: number[];
-  remaining: number[];
 };

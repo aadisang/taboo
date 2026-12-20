@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { playCard, togglePause } from "@/lib/game/round-actions";
+import { playCard, togglePause, togglePrevious } from "@/lib/game/round-actions";
 import { useGameStore } from "@/stores/game-store";
 import type { RoundPanelProps } from "@/types/game-ui";
 import { GameCard } from "./game-card";
@@ -11,7 +11,7 @@ export function RoundPanel({ deckStatus, onStartRound }: RoundPanelProps) {
   if (round && round.timer.pausedAt !== null) {
     const previous = round.previewing && round.previous !== null && round.cards[round.previous];
     return (
-      <section id="main-content" className="text-center">
+      <section id="main-content" className="round-panel text-center">
         {previous ? (
           <>
             <GameCard card={previous} />
@@ -22,9 +22,18 @@ export function RoundPanel({ deckStatus, onStartRound }: RoundPanelProps) {
         ) : (
           <h2 className="text-2xl font-semibold tracking-tight">Round paused</h2>
         )}
-        <Button className="mt-8" onClick={() => togglePause("button")}>
-          Resume round
-        </Button>
+        <div className="mt-6 flex flex-wrap justify-center gap-2">
+          {round.previous !== null && (
+            <Button
+              variant="outline"
+              aria-pressed={round.previewing}
+              onClick={() => togglePrevious("button")}
+            >
+              Previous card
+            </Button>
+          )}
+          <Button onClick={() => togglePause("button")}>Resume round</Button>
+        </div>
       </section>
     );
   }
@@ -32,9 +41,9 @@ export function RoundPanel({ deckStatus, onStartRound }: RoundPanelProps) {
   const current = round?.cards[round.current];
   if (current) {
     return (
-      <section id="main-content">
+      <section id="main-content" className="round-panel">
         <GameCard card={current} />
-        <div className="mt-10 grid grid-cols-2 gap-2">
+        <div className="mt-6 grid grid-cols-2 gap-2 sm:mt-10">
           <Button variant="outline" size="lg" onClick={() => playCard("skip", "button")}>
             Skip
           </Button>
@@ -47,20 +56,30 @@ export function RoundPanel({ deckStatus, onStartRound }: RoundPanelProps) {
   }
 
   return (
-    <section id="main-content" className="space-y-8">
+    <section
+      id="main-content"
+      className={
+        hasPlayed ? "round-panel pb-32" : "flex flex-col-reverse gap-6 sm:flex-col sm:gap-8"
+      }
+    >
       {!hasPlayed && (
         <div className="w-full rounded-xl border border-border bg-muted/30 p-5">
           <h2 className="section-label mb-4">How to play</h2>
           <GameRules />
         </div>
       )}
-      <div className="text-center">
+      <div className="relative text-center">
         {deckStatus === "error" && (
-          <p role="alert" className="mb-3 text-sm">
+          <p role="alert" className="absolute inset-x-0 bottom-full mb-1 text-sm">
             Couldn’t load the cards.
           </p>
         )}
-        <Button size="lg" loading={deckStatus === "pending"} onClick={onStartRound}>
+        <Button
+          size="lg"
+          className="min-w-28 sm:min-w-24"
+          loading={deckStatus === "pending"}
+          onClick={onStartRound}
+        >
           {deckStatus === "error" ? "Try again" : "Start round"}
         </Button>
       </div>

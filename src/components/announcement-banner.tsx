@@ -20,12 +20,12 @@ export function AnnouncementBanner({ id, message }: Banner) {
   return (
     <div
       hidden={active}
-      className="grid grid-rows-[1fr] transition-[grid-template-rows,opacity] duration-200 ease-out starting:opacity-0 motion-safe:starting:grid-rows-[0fr]"
+      className="transition-opacity duration-200 starting:opacity-0 motion-reduce:transition-none"
     >
       <Alert
         ref={banner}
         variant="banner"
-        className="overflow-hidden"
+        className="h-12"
         role="region"
         aria-label="Banner"
         dismissLabel="Dismiss banner"
@@ -39,7 +39,9 @@ export function AnnouncementBanner({ id, message }: Banner) {
           if (!event.detail) document.getElementById("help-trigger")?.focus();
         }}
       >
-        <AlertTitle className="col-start-2 py-1 text-center wrap-anywhere">{message}</AlertTitle>
+        <AlertTitle className="col-start-2 max-h-full overflow-y-auto py-1 text-center wrap-anywhere">
+          {message}
+        </AlertTitle>
       </Alert>
     </div>
   );

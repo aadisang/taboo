@@ -1,24 +1,26 @@
-import type { GameState } from "@/types/game";
+import type { CardHistory } from "@/types/game";
 import { shuffle } from "@/utils/shuffle";
 
-export function drawCard(state: GameState, size: number) {
-  if (!state.remaining.length) {
-    const used = new Set(state.usedCardIds);
+export function drawCard({ usedCardIds, remaining }: CardHistory, size: number) {
+  const previous = usedCardIds.at(-1) ?? null;
+  if (!remaining.length) {
+    const used = new Set(usedCardIds);
     const fresh = Array.from({ length: size }, (_, i) => i).filter((id) => !used.has(id));
     if (fresh.length) {
-      state.remaining = shuffle(fresh);
+      remaining = shuffle(fresh);
     } else {
       // Pop older cards first when recycling a completed deck.
       const cutoff = Math.floor(size * 0.75);
-      state.remaining = [
-        ...shuffle(state.usedCardIds.slice(cutoff)),
-        ...shuffle(state.usedCardIds.slice(0, cutoff)),
-      ];
-      state.usedCardIds = [];
+      remaining = [...shuffle(usedCardIds.slice(cutoff)), ...shuffle(usedCardIds.slice(0, cutoff))];
+      usedCardIds = [];
     }
   }
-  const next = state.remaining.pop();
-  if (next === undefined) throw new Error("Cannot draw from an empty deck");
-  state.usedCardIds.push(next);
-  return next;
+  const current = remaining.at(-1);
+  if (current === undefined) throw new Error("Cannot draw from an empty deck");
+  return {
+    current,
+    previous,
+    remaining: remaining.slice(0, -1),
+    usedCardIds: [...usedCardIds, current],
+  };
 }

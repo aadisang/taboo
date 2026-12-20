@@ -27,8 +27,6 @@
     ".next/dev/types/**/*.ts",
     "src/**/*.ts",
     "src/**/*.tsx",
-    "tests/**/*.ts",
-    "tests/**/*.tsx",
     "next.config.ts",
     "vite.config.ts"
   ],

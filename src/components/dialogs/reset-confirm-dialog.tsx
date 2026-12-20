@@ -14,9 +14,7 @@ import { resetGame } from "@/lib/game/game-actions";
 export function ResetConfirmDialog({ onReset }: { onReset: () => void }) {
   return (
     <Dialog>
-      <DialogTrigger
-        render={<Button variant="ghost" size="sm" className="text-destructive-foreground" />}
-      >
+      <DialogTrigger render={<Button variant="destructive-ghost" size="sm" />}>
         Reset game
       </DialogTrigger>
       <DialogPopup>

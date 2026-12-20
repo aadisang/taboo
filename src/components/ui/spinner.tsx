@@ -1,6 +1,6 @@
 import { SpinnerGapIcon } from "@phosphor-icons/react";
+import { clsx } from "clsx";
 import type React from "react";
-import { cn } from "@/utils/cn";
 
 export function Spinner({
   className,
@@ -9,7 +9,7 @@ export function Spinner({
   return (
     <SpinnerGapIcon
       aria-label="Loading"
-      className={cn("motion-safe:animate-spin", className)}
+      className={clsx("motion-safe:animate-spin", className)}
       role="status"
       {...props}
     />

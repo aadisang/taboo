@@ -1,8 +1,17 @@
 import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import type { ReactNode } from "react";
+import { gameStorageKey } from "@/config/game";
 import { absoluteUrl, siteMetadata as site } from "@/config/site";
 import { structuredData } from "@/config/structured-data";
 import "../styles.css";
+
+const satoshi = localFont({
+  src: "./fonts/Satoshi-Variable.woff2",
+  weight: "300 900",
+  display: "optional",
+  variable: "--font-satoshi",
+});
 
 const image = { ...site.socialImage, url: absoluteUrl(site.socialImage.path) };
 
@@ -55,17 +64,20 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang={site.language} className="dark bg-background">
+    <html
+      lang={site.language}
+      className={`${satoshi.variable} dark bg-background`}
+      suppressHydrationWarning
+    >
       <head>
+        {/* Keep the first-time rules and default scores out of a returning player's first paint. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(JSON.parse(localStorage.getItem("${gameStorageKey}"))?.state?.teams)document.documentElement.dataset.savedGame=""}catch{}`,
+          }}
+        />
         <meta property="og:updated_time" content={site.lastModified} />
         <link rel="sitemap" href="/sitemap.xml" type="application/xml" />
-        <link
-          rel="preload"
-          href="/fonts/Satoshi-Variable.woff2"
-          as="font"
-          type="font/woff2"
-          crossOrigin="anonymous"
-        />
         <link rel="preload" href="/cards.json" as="fetch" crossOrigin="anonymous" />
       </head>
       <body className="relative min-h-screen font-sans antialiased">

@@ -9,5 +9,7 @@ export const deckQuery = queryOptions({
     return fetchDeck(signal, Boolean(state?.fetchFailureCount || state?.errorUpdateCount));
   },
   staleTime: "static",
+  // Try the browser cache even when offline, then surface a retry instead of waiting indefinitely.
+  networkMode: "always",
   retry: 1,
 });
