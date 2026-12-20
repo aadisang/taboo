@@ -4,6 +4,9 @@ import { DEFAULT_SETTINGS, DEFAULT_TEAMS, gameStorageKey } from "@/config/game";
 import type { GameState } from "@/types/game";
 import type { RoundStatus } from "@/types/round";
 
+// Saving is best effort. A rejected write must never interrupt the countdown or scoring.
+export const useSaveFailed = create<boolean>(() => false);
+
 export const useGameStore = create<GameState>()(
   persist(
     (): GameState => ({
@@ -19,7 +22,18 @@ export const useGameStore = create<GameState>()(
     {
       name: gameStorageKey,
       version: 7,
-      storage: createJSONStorage(() => window.localStorage),
+      storage: createJSONStorage(() => ({
+        getItem: (key) => (typeof window === "undefined" ? null : window.localStorage.getItem(key)),
+        setItem(key, value) {
+          try {
+            window.localStorage.setItem(key, value);
+            useSaveFailed.setState(false);
+          } catch {
+            useSaveFailed.setState(true);
+          }
+        },
+        removeItem: (key) => window.localStorage.removeItem(key),
+      })),
       partialize: ({ round: _round, remaining: _remaining, ...game }) => game,
       migrate: (saved) => {
         if (!saved || typeof saved !== "object") return {};

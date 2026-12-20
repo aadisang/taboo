@@ -8,7 +8,7 @@ import { useGameShortcuts } from "@/hooks/use-game-shortcuts";
 import { trackFeature } from "@/lib/analytics/game-events";
 import { startRound, togglePause } from "@/lib/game/round-actions";
 import { deckQuery } from "@/lib/queries/deck-query";
-import { selectRoundStatus, useGameStore } from "@/stores/game-store";
+import { selectRoundStatus, useGameStore, useSaveFailed } from "@/stores/game-store";
 import type { InputMethod } from "@/types/game";
 import type { DialogState, GameDialog } from "@/types/game-ui";
 import { GameHeader } from "./game-header";
@@ -20,6 +20,7 @@ export function TabooGame() {
   const deck = useQuery(deckQuery);
   const status = useGameStore(selectRoundStatus);
   const initial = useGameStore((state) => state === useGameStore.getInitialState());
+  const saveFailed = useSaveFailed();
   const [Dialog, setDialog] = useState<DialogState>(null);
 
   function start(input: InputMethod) {
@@ -55,6 +56,14 @@ export function TabooGame() {
 
   return (
     <>
+      {saveFailed && (
+        <p
+          role="alert"
+          className="absolute inset-x-0 top-0 grid h-12 place-items-center bg-muted px-4 text-center text-xs"
+        >
+          Can’t save this game. Keep this tab open to continue playing.
+        </p>
+      )}
       <main
         data-initial={initial || undefined}
         className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 pt-2 pb-4 sm:px-6 sm:pb-8 lg:max-w-3xl"

@@ -11,7 +11,7 @@ export const gameSettingsSchema = z.object({
 export const teamSchema = z.object({
   id: z.string().min(1),
   name: z.string().trim().min(1, "Team name is required").max(24),
-  score: z.coerce.number().int().min(-999).max(999),
+  score: z.number().int(),
 });
 
 export const settingsFormSchema = gameSettingsSchema.extend({

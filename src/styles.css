@@ -130,6 +130,12 @@
 }
 
 @layer utilities {
+  /* Keep the skip link destination and keyboard focus clear of the sticky header. */
+  #main-content,
+  #main-content button {
+    scroll-margin-top: 4rem;
+  }
+
   /* A saved game replaces the default teams and rules as soon as Zustand hydrates. */
   html[data-saved-game] main[data-initial] {
     h1,

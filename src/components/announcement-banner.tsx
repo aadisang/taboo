@@ -5,11 +5,12 @@ import { useCallback } from "react";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { bannerCookie } from "@/config/site";
 import { observeBanner, trackBannerDismissal } from "@/lib/analytics/banner-events";
-import { useGameStore } from "@/stores/game-store";
+import { useGameStore, useSaveFailed } from "@/stores/game-store";
 import type { Banner } from "@/types/banner";
 
 export function AnnouncementBanner({ id, message }: Banner) {
   const active = useGameStore((s) => s.round !== null);
+  const saveFailed = useSaveFailed();
   const banner = useCallback(
     (element: HTMLDivElement | null) => {
       if (element) return observeBanner(element, id);
@@ -19,7 +20,7 @@ export function AnnouncementBanner({ id, message }: Banner) {
 
   return (
     <div
-      hidden={active}
+      hidden={active || saveFailed}
       className="transition-opacity duration-200 starting:opacity-0 motion-reduce:transition-none"
     >
       <Alert

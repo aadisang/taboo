@@ -18,7 +18,7 @@ export function ResetConfirmDialog({ onReset }: { onReset: () => void }) {
         Reset game
       </DialogTrigger>
       <DialogPopup>
-        <DialogHeader>
+        <DialogHeader className="shrink overflow-y-auto overscroll-contain">
           <DialogTitle>Reset game?</DialogTitle>
           <DialogDescription>
             This resets teams to Team 1 and Team 2 and clears all scores and used cards. Your

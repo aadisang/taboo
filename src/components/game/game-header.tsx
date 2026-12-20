@@ -14,7 +14,10 @@ export function GameHeader({ onOpenSettings, onOpenHelp }: GameHeaderProps) {
 
   return (
     <header className="sticky top-0 z-10 mb-4 flex items-center justify-between gap-2 bg-background sm:mb-8">
-      <h1 className="min-w-0 flex-1 wrap-anywhere text-base font-semibold tracking-tight">
+      <h1
+        className="line-clamp-2 min-w-0 flex-1 wrap-anywhere text-base leading-5 font-semibold tracking-tight"
+        title={team ?? undefined}
+      >
         <bdi>{team ?? "Taboo"}</bdi>
       </h1>
       <div className="flex max-w-full shrink-0 flex-wrap items-center gap-1">
