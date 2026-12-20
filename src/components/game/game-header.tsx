@@ -30,10 +30,13 @@ export function GameHeader({ onOpenSettings, helpOpen }: GameHeaderProps) {
           {time}
         </span>
       )}
-      <Toolbar aria-label="Game controls" className="shrink-0 items-center gap-0.5 p-0.5">
+      <Toolbar
+        aria-label="Game controls"
+        className="shrink-0 items-center gap-1 border-0 bg-transparent p-0 pointer-coarse:gap-3"
+      >
         {time !== null && (
           <ToolbarButton
-            render={<Button variant="ghost" size="icon-lg" />}
+            render={<Button variant="ghost" size="icon" />}
             aria-label={paused ? "Resume timer" : "Pause round"}
             onClick={() => togglePause("button")}
           >
@@ -42,7 +45,7 @@ export function GameHeader({ onOpenSettings, helpOpen }: GameHeaderProps) {
         )}
         {team && (
           <ToolbarButton
-            render={<Button variant="ghost" size="icon-lg" />}
+            render={<Button variant="ghost" size="icon" />}
             popoverTarget="game-help"
             aria-expanded={helpOpen}
             aria-label="How to play"
@@ -52,7 +55,7 @@ export function GameHeader({ onOpenSettings, helpOpen }: GameHeaderProps) {
           </ToolbarButton>
         )}
         <ToolbarButton
-          render={<Button variant="ghost" size="icon-lg" />}
+          render={<Button variant="ghost" size="icon" />}
           id="settings-trigger"
           onClick={onOpenSettings}
           aria-label="Open settings"
