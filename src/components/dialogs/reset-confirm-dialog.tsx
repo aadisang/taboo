@@ -1,7 +1,4 @@
-"use client";
-
 import { Button } from "@/components/ui/button";
-import { resetGame } from "@/stores/game";
 import {
   Dialog,
   DialogClose,
@@ -12,17 +9,16 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { resetGame } from "@/lib/game/game-actions";
 
 export function ResetConfirmDialog({ onReset }: { onReset: () => void }) {
   return (
     <Dialog>
-      <DialogTrigger
-        render={<Button variant="ghost" size="sm" className="text-destructive-foreground" />}
-      >
+      <DialogTrigger render={<Button variant="destructive-ghost" size="sm" />}>
         Reset game
       </DialogTrigger>
       <DialogPopup>
-        <DialogHeader>
+        <DialogHeader className="shrink overflow-y-auto overscroll-contain">
           <DialogTitle>Reset game?</DialogTitle>
           <DialogDescription>
             This resets teams to Team 1 and Team 2 and clears all scores and used cards. Your

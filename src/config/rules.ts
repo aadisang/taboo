@@ -1,9 +1,4 @@
-export type Rule = {
-  readonly title: string;
-  readonly body: string;
-};
-
-export const gameRules: readonly Rule[] = [
+export const gameRules = [
   {
     title: "Describe the word",
     body: "One player is the clue-giver. They see the card and help their team guess the big word on top.",
@@ -14,7 +9,7 @@ export const gameRules: readonly Rule[] = [
   },
   {
     title: "Score and skip",
-    body: "Each correct guess scores a point. Skip a card any time, but anything past your free skips deducts the skip penalty.",
+    body: "Choose Correct when your team guesses the word. After your free skips, each skip costs the penalty set in Settings.",
   },
   {
     title: "Beat the clock",
@@ -22,6 +17,6 @@ export const gameRules: readonly Rule[] = [
   },
   {
     title: "Honor system",
-    body: "There's no referee. If the other team hears a taboo word, buzz them and deduct a point. Disputes resolved by group consensus.",
+    body: "If the other team hears a forbidden word, call it out and choose Skip. Pause the round to settle disputes.",
   },
 ] as const;

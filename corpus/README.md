@@ -105,7 +105,6 @@ vp run corpus:audit
 vp run corpus:words
 vp run corpus:build
 vp check
-vp test run
 vp run build
 ```
 
@@ -114,7 +113,6 @@ vp run build
 - Both cache and candidate output are gitignored. They are local research artifacts, not runtime inputs. Rerunning the command reconstructs them.
 - `expansion.json` contains `[category, target, five bans, two routes]` per row. Edit this source, then run `corpus:build`. The generated `src/data/expansion-cards.ts` contains only target/bans tuples, keeping editorial notes out of the client bundle.
 - `corpus:audit` checks the expansion's shape, spelling format, distinct bans, duplicate targets, target-component bans and simple forbidden-word leaks in routes. It does not claim to spellcheck English or judge semantics.
-- `tests/corpus.test.ts` checks the full playable deck, exact agreement with the editorial source, lookup/deck reachability, and the original ID boundary. A stale generated deck fails the test.
 
 ### Why the importer stops at candidates
 

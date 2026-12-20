@@ -1,5 +1,3 @@
-"use client";
-
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus, X } from "@phosphor-icons/react";
 import { useState } from "react";
@@ -16,8 +14,10 @@ import {
 } from "@/components/ui/dialog";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { settingsFormSchema } from "@/lib/schemas/game";
-import { applySettings, useGameStore } from "@/stores/game";
+import { MAX_TEAMS, MIN_TEAMS, SETTINGS_FIELDS } from "@/config/game";
+import { applySettings } from "@/lib/game/game-actions";
+import { gameSettingsSchema, settingsFormSchema } from "@/lib/schemas/game";
+import { useGameStore } from "@/stores/game-store";
 import type { SettingsFormOutput, SettingsFormValues, Team } from "@/types/game";
 
 function createTeam(name: string): Team {
@@ -44,9 +44,6 @@ export default function SettingsDialog({ onClose }: { onClose: () => void }) {
     applySettings({ settings, teams });
     setOpen(false);
   });
-
-  const canRemoveTeam = fields.length > 2;
-  const canAddTeam = fields.length < 8;
 
   return (
     <Dialog open={open} onOpenChange={setOpen} onClose={onClose}>
@@ -77,7 +74,7 @@ export default function SettingsDialog({ onClose }: { onClose: () => void }) {
                         </p>
                       ) : null}
                     </div>
-                    {canRemoveTeam ? (
+                    {fields.length > MIN_TEAMS ? (
                       <Button
                         variant="ghost"
                         size="icon-sm"
@@ -90,7 +87,7 @@ export default function SettingsDialog({ onClose }: { onClose: () => void }) {
                   </li>
                 ))}
               </ul>
-              {canAddTeam ? (
+              {fields.length < MAX_TEAMS ? (
                 <Button
                   type="button"
                   variant="ghost"
@@ -105,60 +102,24 @@ export default function SettingsDialog({ onClose }: { onClose: () => void }) {
             </fieldset>
 
             <div className="grid grid-cols-2 gap-3">
-              <Field>
-                <FieldLabel>Round (sec)</FieldLabel>
-                <Input
-                  type="number"
-                  inputMode="numeric"
-                  min={10}
-                  max={300}
-                  aria-invalid={Boolean(errors.timerDuration)}
-                  {...register("timerDuration")}
-                />
-                {errors.timerDuration?.message ? (
-                  <FieldError>{errors.timerDuration.message}</FieldError>
-                ) : null}
-              </Field>
-              <Field>
-                <FieldLabel>Free skips</FieldLabel>
-                <Input
-                  type="number"
-                  inputMode="numeric"
-                  min={0}
-                  max={20}
-                  aria-invalid={Boolean(errors.freeSkips)}
-                  {...register("freeSkips")}
-                />
-                {errors.freeSkips?.message ? (
-                  <FieldError>{errors.freeSkips.message}</FieldError>
-                ) : null}
-              </Field>
-              <Field>
-                <FieldLabel>Correct</FieldLabel>
-                <Input
-                  type="number"
-                  inputMode="numeric"
-                  min={1}
-                  aria-invalid={Boolean(errors.pointsPerCorrect)}
-                  {...register("pointsPerCorrect")}
-                />
-                {errors.pointsPerCorrect?.message ? (
-                  <FieldError>{errors.pointsPerCorrect.message}</FieldError>
-                ) : null}
-              </Field>
-              <Field>
-                <FieldLabel>Skip penalty</FieldLabel>
-                <Input
-                  type="number"
-                  inputMode="numeric"
-                  min={0}
-                  aria-invalid={Boolean(errors.pointsPerSkip)}
-                  {...register("pointsPerSkip")}
-                />
-                {errors.pointsPerSkip?.message ? (
-                  <FieldError>{errors.pointsPerSkip.message}</FieldError>
-                ) : null}
-              </Field>
+              {SETTINGS_FIELDS.map(({ name, label }) => {
+                const { minValue, maxValue } = gameSettingsSchema.shape[name];
+                const error = errors[name];
+                return (
+                  <Field key={name}>
+                    <FieldLabel>{label}</FieldLabel>
+                    <Input
+                      type="number"
+                      inputMode="numeric"
+                      min={minValue ?? undefined}
+                      max={maxValue ?? undefined}
+                      aria-invalid={Boolean(error)}
+                      {...register(name)}
+                    />
+                    {error?.message && <FieldError>{error.message}</FieldError>}
+                  </Field>
+                );
+              })}
             </div>
           </DialogPanel>
 

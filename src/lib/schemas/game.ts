@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MAX_TEAMS, MIN_TEAMS } from "@/config/game";
 
 export const gameSettingsSchema = z.object({
   pointsPerCorrect: z.coerce.number().int().min(1).max(25),
@@ -10,9 +11,9 @@ export const gameSettingsSchema = z.object({
 export const teamSchema = z.object({
   id: z.string().min(1),
   name: z.string().trim().min(1, "Team name is required").max(24),
-  score: z.coerce.number().int().min(-999).max(999),
+  score: z.number().int(),
 });
 
 export const settingsFormSchema = gameSettingsSchema.extend({
-  teams: z.array(teamSchema).min(2).max(8),
+  teams: z.array(teamSchema).min(MIN_TEAMS).max(MAX_TEAMS),
 });
