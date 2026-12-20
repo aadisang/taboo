@@ -79,7 +79,7 @@
   --secondary: #1c1c1a;
   --secondary-foreground: #eeeeec;
   --muted: #1c1c1a;
-  --muted-foreground: #8a8980;
+  --muted-foreground: #a19f96;
   --accent: #1c1c1a;
   --accent-foreground: #eeeeec;
   --destructive: #c4413a;
@@ -105,6 +105,7 @@
   }
   html {
     color-scheme: dark;
+    scrollbar-gutter: stable;
   }
 
   body {
@@ -152,12 +153,45 @@
     }
   }
 
-  /* Keep the scoreboard in place when the timer expires or play pauses. */
+  /* Anchor scores to the viewport, independent of the height of the rules or card. */
+  .game-content {
+    padding-top: clamp(0rem, 50svh - 23rem, 12rem);
+  }
+
+  .welcome {
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+  }
+
+  @media (width >= 40rem) and (height > 44rem) {
+    .welcome {
+      flex-direction: column;
+      justify-content: center;
+
+      ol {
+        :where(li:not(:last-child)) {
+          margin-bottom: 0.5rem;
+        }
+      }
+    }
+
+    .game-content .round-panel {
+      min-height: 26rem;
+
+      &:is(.welcome, :has(article)) {
+        justify-content: flex-end;
+      }
+    }
+  }
+
   .round-panel {
     display: flex;
-    flex-direction: column;
-    justify-content: center;
     min-height: 22rem;
+
+    &:not(.welcome) {
+      flex-direction: column;
+      justify-content: center;
+    }
 
     @media (width < 40rem) {
       article h2 {
@@ -191,8 +225,8 @@
 
   /* On short landscape screens keep the word, traps and controls together above the scores. */
   @media (width >= 32rem) and (height <= 30rem) {
-    main {
-      header {
+    main:has(.game-content) {
+      > header {
         margin-bottom: 0.5rem;
       }
 
@@ -226,7 +260,7 @@
         }
       }
 
-      .round-panel > div {
+      .round-panel:not(.welcome) > div {
         margin-top: 0.75rem;
       }
     }
@@ -245,15 +279,78 @@
     color: var(--muted-foreground);
   }
 
-  /* Keyboard key pill — used for shortcut hints */
-  .kbd {
-    display: inline-block;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 0.125rem 0.375rem; /* 2 / 6 */
-    font-size: var(--text-xs);
-    font-variant-numeric: tabular-nums;
-    line-height: 1;
-    color: var(--foreground);
+  /* A light-dismiss click must never activate Resume beneath the popover. */
+  main:has(#game-help:popover-open)::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+  }
+
+  #game-help,
+  #game-help::backdrop {
+    transition:
+      opacity 140ms ease-out,
+      display 140ms allow-discrete,
+      overlay 140ms allow-discrete;
+    opacity: 0;
+  }
+
+  #game-help::backdrop {
+    background: rgb(0 0 0 / 45%);
+    backdrop-filter: blur(4px);
+  }
+
+  #game-help:popover-open,
+  #game-help:popover-open::backdrop {
+    opacity: 1;
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  [data-slot="button"],
+  [data-slot="toolbar-button"] {
+    transition:
+      background-color 120ms ease,
+      scale 130ms var(--ease-out);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #game-help,
+    #game-help::backdrop,
+    [data-slot="dialog-popup"],
+    [data-slot="dialog-backdrop"],
+    [data-slot="button"],
+    [data-slot="toolbar-button"] {
+      transition: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    button:active:not(:disabled) {
+      scale: 0.97;
+    }
+
+    .round-panel:not(.welcome) {
+      animation: reveal-round 180ms var(--ease-out);
+    }
+
+    main:not([data-initial]) .score-value {
+      animation: settle-score 170ms var(--ease-out);
+    }
+  }
+
+  @keyframes reveal-round {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+
+  @keyframes settle-score {
+    from {
+      transform: scale(1.08);
+    }
   }
 }

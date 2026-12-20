@@ -58,13 +58,11 @@ export function RoundPanel({ deckStatus, onStartRound }: RoundPanelProps) {
   return (
     <section
       id="main-content"
-      className={
-        hasPlayed ? "round-panel pb-32" : "flex flex-col-reverse gap-6 sm:flex-col sm:gap-8"
-      }
+      className={hasPlayed ? "round-panel pb-32" : "round-panel welcome gap-6"}
     >
       {!hasPlayed && (
-        <div className="w-full rounded-xl border border-border bg-muted/30 p-5">
-          <h2 className="section-label mb-4">How to play</h2>
+        <div className="w-full">
+          <h2 className="section-label mb-3">How to play</h2>
           <GameRules />
         </div>
       )}

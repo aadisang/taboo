@@ -1,7 +1,7 @@
 const help = { key: "?", label: "Help" };
 
 export const shortcuts = {
-  idle: [{ key: "Space", label: "Start round" }, help],
+  idle: [{ key: "Space", label: "Start round" }],
   playing: [
     { key: "Space", label: "Correct" },
     { key: "S", label: "Skip" },

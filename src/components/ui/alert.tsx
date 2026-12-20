@@ -1,4 +1,4 @@
-import { X } from "@phosphor-icons/react";
+import { X } from "lucide-react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { clsx } from "clsx";
 import { useState, type ComponentProps, type MouseEventHandler } from "react";

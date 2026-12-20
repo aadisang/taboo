@@ -1,13 +1,13 @@
-import { SpinnerGapIcon } from "@phosphor-icons/react";
+import { LoaderCircle } from "lucide-react";
 import { clsx } from "clsx";
 import type React from "react";
 
 export function Spinner({
   className,
   ...props
-}: React.ComponentProps<typeof SpinnerGapIcon>): React.ReactElement {
+}: React.ComponentProps<typeof LoaderCircle>): React.ReactElement {
   return (
-    <SpinnerGapIcon
+    <LoaderCircle
       aria-label="Loading"
       className={clsx("motion-safe:animate-spin", className)}
       role="status"

@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { useGameShortcuts } from "@/hooks/use-game-shortcuts";
@@ -10,8 +10,9 @@ import { startRound, togglePause } from "@/lib/game/round-actions";
 import { deckQuery } from "@/lib/queries/deck-query";
 import { selectRoundStatus, useGameStore, useSaveFailed } from "@/stores/game-store";
 import type { InputMethod } from "@/types/game";
-import type { DialogState, GameDialog } from "@/types/game-ui";
+import type { DialogState } from "@/types/game-ui";
 import { GameHeader } from "./game-header";
+import { GameHelp } from "./game-help";
 import { KeyboardShortcuts } from "./keyboard-shortcuts";
 import { RoundPanel } from "./round-panel";
 import { Scoreboard } from "./scoreboard";
@@ -22,36 +23,38 @@ export function TabooGame() {
   const initial = useGameStore((state) => state === useGameStore.getInitialState());
   const saveFailed = useSaveFailed();
   const [Dialog, setDialog] = useState<DialogState>(null);
+  const hasPlayed = useGameStore((s) => s.roundNumber > 0);
+  const help = useRef<HTMLElement>(null);
+  const [helpOpen, setHelpOpen] = useState(false);
 
   function start(input: InputMethod) {
     if (deck.isError) return void deck.refetch();
     if (deck.data) startRound(deck.data, input);
   }
 
-  async function open(name: GameDialog, input: InputMethod) {
+  async function openSettings() {
     if (Dialog === "loading") return;
-    if (status === "playing") togglePause(input);
+    if (status === "playing") togglePause("button");
     setDialog("loading");
     try {
-      const { default: component } = await (name === "help"
-        ? import("@/components/dialogs/help-dialog")
-        : import("@/components/dialogs/settings-dialog"));
+      const { default: component } = await import("@/components/dialogs/settings-dialog");
       setDialog(() => component);
     } catch {
       // A failed chunk download must leave the current round playable.
       setDialog("error");
       return;
     }
-    trackFeature(name, input);
+    trackFeature("settings", "button");
   }
 
   const close = () => setDialog(null);
 
   useGameShortcuts({
     status,
+    helpOpen,
     enabled: Dialog === null || Dialog === "error",
     onStart: () => start("shortcut"),
-    onHelp: () => open("help", "shortcut"),
+    onHelp: () => help.current?.togglePopover(),
   });
 
   return (
@@ -68,12 +71,22 @@ export function TabooGame() {
         data-initial={initial || undefined}
         className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 pt-2 pb-4 sm:px-6 sm:pb-8 lg:max-w-3xl"
       >
-        <GameHeader
-          onOpenSettings={() => open("settings", "button")}
-          onOpenHelp={() => open("help", "button")}
-        />
+        <GameHeader onOpenSettings={openSettings} helpOpen={helpOpen} />
+        {hasPlayed && (
+          <GameHelp
+            ref={help}
+            onBeforeToggle={(event) => {
+              const opening = event.newState === "open";
+              setHelpOpen(opening);
+              if (!opening) return;
+              const input = event.nativeEvent.source ? "button" : "shortcut";
+              if (status === "playing") togglePause(input);
+              trackFeature("help", input);
+            }}
+          />
+        )}
         <div
-          className="game-content flex flex-1 flex-col justify-center gap-6 sm:gap-12"
+          className="game-content flex flex-1 flex-col gap-6 sm:gap-12"
           inert={Dialog === "loading"}
         >
           <p className="restoring hidden text-center text-muted-foreground" role="status">

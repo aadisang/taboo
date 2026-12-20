@@ -34,8 +34,9 @@ function DialogBackdrop({
 }: DialogPrimitive.Backdrop.Props): React.ReactElement {
   return (
     <DialogPrimitive.Backdrop
+      forceRender
       className={cn(
-        "fixed inset-0 z-50 bg-black/50 transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0",
+        "fixed inset-0 z-50 bg-black/45 backdrop-blur-xs transition-opacity duration-200 ease-out data-ending-style:duration-125 data-ending-style:opacity-0 data-starting-style:opacity-0",
         className,
       )}
       data-slot="dialog-backdrop"
@@ -53,7 +54,7 @@ export function DialogPopup({
       <DialogBackdrop />
       <DialogPrimitive.Popup
         className={cn(
-          "fixed left-1/2 top-1/2 z-50 flex max-h-[min(640px,calc(100dvh-2rem))] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-xl border border-border bg-popover text-foreground shadow-xl transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0",
+          "fixed left-1/2 top-1/2 z-50 flex max-h-[min(640px,calc(100dvh-2rem))] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-xl border border-border bg-popover text-foreground shadow-xl transition-[opacity,scale] duration-200 ease-out data-ending-style:duration-125 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:data-starting-style:scale-97 motion-safe:data-ending-style:scale-97 motion-safe:data-nested-dialog-open:scale-96",
           className,
         )}
         data-slot="dialog-popup"

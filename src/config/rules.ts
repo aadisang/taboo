@@ -9,7 +9,7 @@ export const gameRules = [
   },
   {
     title: "Score and skip",
-    body: "Choose Correct when your team guesses the word. After your free skips, each skip costs the penalty set in Settings.",
+    body: "Each correct guess scores a point. Skip a card any time, but anything past your free skips deducts the skip penalty.",
   },
   {
     title: "Beat the clock",
@@ -17,6 +17,6 @@ export const gameRules = [
   },
   {
     title: "Honor system",
-    body: "If the other team hears a forbidden word, call it out and choose Skip. Pause the round to settle disputes.",
+    body: "There's no referee. If the other team hears a taboo word, buzz them and deduct a point. Disputes resolved by group consensus.",
   },
 ] as const;

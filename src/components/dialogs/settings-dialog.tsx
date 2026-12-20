@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Plus, X } from "@phosphor-icons/react";
-import { useState } from "react";
+import { Plus, X } from "lucide-react";
+import { useRef, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { ResetConfirmDialog } from "@/components/dialogs/reset-confirm-dialog";
 import { Button } from "@/components/ui/button";
@@ -26,6 +26,7 @@ function createTeam(name: string): Team {
 
 export default function SettingsDialog({ onClose }: { onClose: () => void }) {
   const [open, setOpen] = useState(true);
+  const popup = useRef<HTMLDivElement>(null);
   const { settings, teams } = useGameStore.getState();
 
   const {
@@ -47,7 +48,7 @@ export default function SettingsDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen} onClose={onClose}>
-      <DialogPopup>
+      <DialogPopup ref={popup} initialFocus={popup}>
         <DialogTitle className="sr-only">Settings</DialogTitle>
 
         <form onSubmit={onSubmit} className="contents">
@@ -81,7 +82,7 @@ export default function SettingsDialog({ onClose }: { onClose: () => void }) {
                         onClick={() => remove(index)}
                         aria-label={`Remove team ${index + 1}`}
                       >
-                        <X weight="regular" />
+                        <X />
                       </Button>
                     ) : null}
                   </li>
@@ -95,7 +96,7 @@ export default function SettingsDialog({ onClose }: { onClose: () => void }) {
                   onClick={() => append(createTeam(`Team ${fields.length + 1}`))}
                   className="-ml-2"
                 >
-                  <Plus weight="regular" />
+                  <Plus />
                   Add team
                 </Button>
               ) : null}
@@ -107,7 +108,7 @@ export default function SettingsDialog({ onClose }: { onClose: () => void }) {
                 const error = errors[name];
                 return (
                   <Field key={name}>
-                    <FieldLabel>{label}</FieldLabel>
+                    <FieldLabel className="self-start">{label}</FieldLabel>
                     <Input
                       type="number"
                       inputMode="numeric"
