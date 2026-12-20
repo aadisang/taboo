@@ -34,7 +34,9 @@ export function Scoreboard() {
                   compact ? "text-2xl sm:text-4xl" : "mt-1 text-5xl sm:text-6xl",
                 )}
               >
-                {team.score}
+                <span key={team.score} className="score-value inline-block">
+                  {team.score}
+                </span>
               </p>
             </li>
           );

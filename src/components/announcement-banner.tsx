@@ -37,7 +37,7 @@ export function AnnouncementBanner({ id, message }: Banner) {
             sameSite: "lax",
             secure: location.protocol === "https:",
           });
-          if (!event.detail) document.getElementById("help-trigger")?.focus();
+          if (!event.detail) document.getElementById("settings-trigger")?.focus();
         }}
       >
         <AlertTitle className="col-start-2 max-h-full overflow-y-auto py-1 text-center wrap-anywhere">
