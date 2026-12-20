@@ -7,7 +7,7 @@ import { useGameStore } from "@/stores/game-store";
 import type { GameHeaderProps } from "@/types/game-ui";
 import { formatGameTime } from "@/utils/format-game-time";
 
-export function GameHeader({ onOpenSettings, helpOpen }: GameHeaderProps) {
+export function GameHeader({ onOpenSettings, onWarmSettings, helpOpen }: GameHeaderProps) {
   const seconds = useSecondsLeft();
   const time = seconds === null ? null : formatGameTime(seconds);
   const team = useGameStore((s) => (s.roundNumber ? s.teams[s.currentTeamIndex]?.name : null));
@@ -58,6 +58,9 @@ export function GameHeader({ onOpenSettings, helpOpen }: GameHeaderProps) {
           render={<Button variant="ghost" size="icon" />}
           id="settings-trigger"
           onClick={onOpenSettings}
+          onPointerEnter={onWarmSettings}
+          onFocus={onWarmSettings}
+          onPointerDown={onWarmSettings}
           aria-label="Open settings"
         >
           <Settings2 />

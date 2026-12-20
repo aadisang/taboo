@@ -17,6 +17,23 @@ import { KeyboardShortcuts } from "./keyboard-shortcuts";
 import { RoundPanel } from "./round-panel";
 import { Scoreboard } from "./scoreboard";
 
+// Only a loaded component is kept, so a failed download is retried on the next attempt.
+let settingsDialog: Exclude<DialogState, string | null> | undefined;
+const loadSettings = async () =>
+  (settingsDialog ??= (await import("@/components/dialogs/settings-dialog")).default);
+// Speculative: failures stay silent here and surface when Settings is actually opened.
+const warmSettings = () => void loadSettings().catch(() => {});
+
+// Module-level so its identity is stable: React runs it once after hydration.
+function warmSettingsWhenIdle() {
+  if (typeof requestIdleCallback !== "function") {
+    const timer = setTimeout(warmSettings, 2000);
+    return () => clearTimeout(timer);
+  }
+  const idle = requestIdleCallback(warmSettings, { timeout: 5000 });
+  return () => cancelIdleCallback(idle);
+}
+
 export function TabooGame() {
   const deck = useQuery(deckQuery);
   const status = useGameStore(selectRoundStatus);
@@ -34,15 +51,22 @@ export function TabooGame() {
 
   async function openSettings() {
     if (Dialog === "loading") return;
+    // Keyboard activation doesn't light-dismiss Help, which would stay above the form.
+    help.current?.hidePopover();
     if (status === "playing") togglePause("button");
-    setDialog("loading");
-    try {
-      const { default: component } = await import("@/components/dialogs/settings-dialog");
-      setDialog(() => component);
-    } catch {
-      // A failed chunk download must leave the current round playable.
-      setDialog("error");
-      return;
+    const warmed = settingsDialog;
+    if (warmed) {
+      setDialog(() => warmed);
+    } else {
+      setDialog("loading");
+      try {
+        const component = await loadSettings();
+        setDialog(() => component);
+      } catch {
+        // A failed chunk download must leave the current round playable.
+        setDialog("error");
+        return;
+      }
     }
     trackFeature("settings", "button");
   }
@@ -68,10 +92,15 @@ export function TabooGame() {
         </p>
       )}
       <main
+        ref={warmSettingsWhenIdle}
         data-initial={initial || undefined}
         className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 pt-2 pb-4 sm:px-6 sm:pb-8 lg:max-w-3xl"
       >
-        <GameHeader onOpenSettings={openSettings} helpOpen={helpOpen} />
+        <GameHeader
+          onOpenSettings={openSettings}
+          onWarmSettings={warmSettings}
+          helpOpen={helpOpen}
+        />
         {hasPlayed && (
           <GameHelp
             ref={help}

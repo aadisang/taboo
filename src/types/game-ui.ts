@@ -14,6 +14,7 @@ export type GameShortcuts = {
 
 export type GameHeaderProps = {
   onOpenSettings: () => void;
+  onWarmSettings: () => void;
   helpOpen: boolean;
 };
 
