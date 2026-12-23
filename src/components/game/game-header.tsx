@@ -16,7 +16,7 @@ export function GameHeader({ onOpenSettings, onWarmSettings, helpOpen }: GameHea
   return (
     <header className="sticky top-0 z-10 mb-4 flex h-12 items-center justify-between gap-2 bg-background sm:mb-8">
       <h1
-        className="line-clamp-2 min-w-0 flex-1 wrap-anywhere text-base leading-5 font-semibold tracking-tight"
+        className="ph-no-capture line-clamp-2 min-w-0 flex-1 wrap-anywhere text-base leading-5 font-semibold tracking-tight"
         title={team ?? undefined}
       >
         <bdi>{team ?? "Taboo"}</bdi>

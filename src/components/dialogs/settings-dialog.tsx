@@ -58,7 +58,7 @@ export default function SettingsDialog({ onClose }: { onClose: () => void }) {
               <ul className="space-y-2">
                 {fields.map((field, index) => (
                   <li key={field.id} className="flex items-center gap-2">
-                    <div className="min-w-0 flex-1">
+                    <div className="ph-no-capture min-w-0 flex-1">
                       <Input
                         type="text"
                         placeholder={`Team ${index + 1}`}

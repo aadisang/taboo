@@ -24,7 +24,7 @@ export function Scoreboard() {
                 isActive ? "text-foreground" : "text-muted-foreground",
               )}
             >
-              <p className="section-label text-inherit!">
+              <p className="ph-no-capture section-label text-inherit!">
                 <bdi>{team.name}</bdi>
                 {isActive ? <span className="sr-only">Current team</span> : null}
               </p>

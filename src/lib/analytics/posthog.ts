@@ -6,11 +6,13 @@ export const analyticsEnabled = Boolean(token);
 let client: Promise<PostHog | null> | undefined;
 
 async function loadPostHog(projectToken: string) {
-  const [{ default: posthog }, { AnalyticsExtensions, SessionReplayExtensions }] =
-    await Promise.all([
-      import("posthog-js/dist/module.slim"),
-      import("posthog-js/dist/extension-bundles"),
-    ]);
+  const [
+    { default: posthog },
+    { AnalyticsExtensions, ErrorTrackingExtensions, SessionReplayExtensions },
+  ] = await Promise.all([
+    import("posthog-js/dist/module.slim"),
+    import("posthog-js/dist/extension-bundles"),
+  ]);
   posthog.init(projectToken, {
     api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com",
     defaults: "2026-08-30",
@@ -19,8 +21,14 @@ async function loadPostHog(projectToken: string) {
     person_profiles: "never",
     autocapture: true,
     capture_performance: { web_vitals: true },
-    __extensionClasses: { ...AnalyticsExtensions, ...SessionReplayExtensions },
-    session_recording: { maskAllInputs: true },
+    capture_exceptions: true,
+    __extensionClasses: {
+      ...AnalyticsExtensions,
+      ...ErrorTrackingExtensions,
+      ...SessionReplayExtensions,
+    },
+    session_recording: { maskAllInputs: true, blockSelector: ".ph-no-capture" },
+    enable_recording_console_log: false,
     advanced_disable_feature_flags: true,
   });
   return posthog;
