@@ -1,4 +1,4 @@
-import type { PostHog } from "posthog-js/dist/module.slim.no-external";
+import type { PostHog } from "posthog-js/dist/module.slim";
 import type { AnalyticsEvent } from "@/types/analytics";
 
 const token = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
@@ -6,16 +6,22 @@ export const analyticsEnabled = Boolean(token);
 let client: Promise<PostHog | null> | undefined;
 
 async function loadPostHog(projectToken: string) {
-  const { default: posthog } = await import("posthog-js/dist/module.slim.no-external");
+  const [{ default: posthog }, { AnalyticsExtensions, SessionReplayExtensions }] =
+    await Promise.all([
+      import("posthog-js/dist/module.slim"),
+      import("posthog-js/dist/extension-bundles"),
+    ]);
   posthog.init(projectToken, {
     api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com",
     defaults: "2026-08-30",
     capture_pageview: true,
     persistence: "sessionStorage",
     person_profiles: "never",
-    autocapture: false,
-    disable_session_recording: true,
-    advanced_disable_flags: true,
+    autocapture: true,
+    capture_performance: { web_vitals: true },
+    __extensionClasses: { ...AnalyticsExtensions, ...SessionReplayExtensions },
+    session_recording: { maskAllInputs: true },
+    advanced_disable_feature_flags: true,
   });
   return posthog;
 }
