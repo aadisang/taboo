@@ -66,7 +66,7 @@ export function GameHeader({ onOpenSettings, onWarmSettings, helpOpen }: GameHea
           <Settings2 />
         </ToolbarButton>
       </Toolbar>
-      <span role="status" className="sr-only">
+      <span role="status" className="ph-no-capture sr-only">
         {seconds === 10
           ? "10 seconds remaining"
           : time === null && team
