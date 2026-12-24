@@ -25,8 +25,8 @@ vp run dev
 - Zustand
 - Vite+
 
-## Card corpus
+## Updating cards
 
-Publish card changes directly to `cards` in Vercel Global Config. Each entry is `[target, [trap1, trap2, trap3, trap4, trap5]]`. No deployment is needed. If the deck is unavailable or invalid, `/cards.json` returns 503 and players can retry.
+Publish card changes directly to `cards` in Vercel Global Config. Each entry is `[target, [trap1, trap2, trap3, trap4, trap5]]`. No deployment is needed.
 
-See [the corpus methodology and source review](corpus/README.md) for editorial standards, research, real-word candidate lists, and validation commands.
+The browser keeps the last validated deck so players can start while `/cards.json` refreshes. If the refresh fails and no saved deck is available, players can retry.

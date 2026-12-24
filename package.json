@@ -4,8 +4,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "corpus:audit": "python3 -m corpus audit",
-    "corpus:words": "python3 -m corpus candidates",
     "build": "next build",
     "dev": "next dev",
     "check": "vp check",
