@@ -1,14 +1,14 @@
+import { cacheLife } from "next/cache";
 import { createHash } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
-import { cacheLife } from "next/cache";
-import { getRemoteDeck } from "@/lib/api/global-config";
+import { loadCards } from "@/config/remote";
 
 const maxAge = 60;
 
-async function getPublishedDeck() {
+async function loadDeck() {
   "use cache";
   cacheLife({ revalidate: 30, expire: maxAge });
-  const cards = await getRemoteDeck();
+  const cards = await loadCards();
   if (!cards) return null;
   const body = JSON.stringify(cards);
   const etag = `W/"${createHash("sha256").update(body).digest("hex")}"`;
@@ -18,18 +18,18 @@ async function getPublishedDeck() {
 export async function GET(request: Request) {
   const ifNoneMatch = request.headers.get("If-None-Match");
   const published = await Promise.race([
-    getPublishedDeck().catch(() => null),
+    loadDeck().catch(() => null),
     delay(5_000, null, { ref: false }),
   ]);
   if (!published) {
     return new Response(null, { status: 503, headers: { "Cache-Control": "no-store" } });
   }
   const { body, etag, expiresAt } = published;
-  // Share one freshness window across Next.js, the CDN and the browser.
-  const ttl = Math.max(0, Math.ceil((expiresAt - Date.now()) / 1000));
+
+  const secondsLeft = Math.max(0, Math.ceil((expiresAt - Date.now()) / 1000));
   const headers = {
     "Content-Type": "application/json; charset=utf-8",
-    "Cache-Control": `public, max-age=${ttl}, s-maxage=${ttl}`,
+    "Cache-Control": `public, max-age=${secondsLeft}, s-maxage=${secondsLeft}`,
     ETag: etag,
   };
   if (ifNoneMatch === etag) {

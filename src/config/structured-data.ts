@@ -1,33 +1,33 @@
-import { absoluteUrl, siteMetadata } from "@/config/site";
+import { absoluteUrl, site } from "@/config/site";
 
-const ogImageUrl = absoluteUrl(siteMetadata.socialImage.path);
+const imageUrl = absoluteUrl(site.socialImage.path);
 
-const websiteId = `${siteMetadata.origin}/#website`;
-const webpageId = `${siteMetadata.origin}/#webpage`;
-const appId = `${siteMetadata.origin}/#webapp`;
-const imageId = `${ogImageUrl}#primaryimage`;
+const siteId = `${site.origin}/#website`;
+const pageId = `${site.origin}/#webpage`;
+const appId = `${site.origin}/#webapp`;
+const imageId = `${imageUrl}#primaryimage`;
 
 export const structuredData = {
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "WebSite",
-      "@id": websiteId,
-      name: siteMetadata.name,
+      "@id": siteId,
+      name: site.name,
       alternateName: "Taboo Online",
-      url: siteMetadata.origin,
-      description: siteMetadata.description,
-      inLanguage: siteMetadata.language,
+      url: site.origin,
+      description: site.description,
+      inLanguage: site.language,
     },
     {
       "@type": "WebPage",
-      "@id": webpageId,
-      url: siteMetadata.origin,
-      name: siteMetadata.title,
-      description: siteMetadata.description,
-      dateModified: siteMetadata.lastModified,
+      "@id": pageId,
+      url: site.origin,
+      name: site.title,
+      description: site.description,
+      dateModified: site.lastModified,
       isPartOf: {
-        "@id": websiteId,
+        "@id": siteId,
       },
       primaryImageOfPage: {
         "@id": imageId,
@@ -35,25 +35,25 @@ export const structuredData = {
       mainEntity: {
         "@id": appId,
       },
-      inLanguage: siteMetadata.language,
+      inLanguage: site.language,
     },
     {
       "@type": "ImageObject",
       "@id": imageId,
-      url: ogImageUrl,
-      contentUrl: ogImageUrl,
-      width: siteMetadata.socialImage.width,
-      height: siteMetadata.socialImage.height,
-      caption: siteMetadata.socialImage.alt,
-      inLanguage: siteMetadata.language,
+      url: imageUrl,
+      contentUrl: imageUrl,
+      width: site.socialImage.width,
+      height: site.socialImage.height,
+      caption: site.socialImage.alt,
+      inLanguage: site.language,
     },
     {
       "@type": ["WebApplication", "Game"],
       "@id": appId,
-      name: siteMetadata.name,
+      name: site.name,
       alternateName: ["Taboo Online", "Free Taboo Game"],
-      description: siteMetadata.description,
-      url: siteMetadata.origin,
+      description: site.description,
+      url: site.origin,
       image: {
         "@id": imageId,
       },
@@ -79,7 +79,7 @@ export const structuredData = {
         minValue: 2,
       },
       playMode: "MultiPlayer",
-      inLanguage: siteMetadata.language,
+      inLanguage: site.language,
     },
   ],
 } as const;

@@ -1,15 +1,15 @@
 import { clsx } from "clsx";
-import { MAX_TEAMS } from "@/config/game";
-import { useGameStore } from "@/stores/game-store";
+import { maxTeams } from "@/config/game";
+import { useGame } from "@/store/game";
 
 export function Scoreboard({ initial }: { initial: boolean }) {
-  const teams = useGameStore((s) => s.teams);
-  const currentTeamIndex = useGameStore((s) => s.currentTeamIndex);
+  const teams = useGame((state) => state.teams);
+  const currentTeamIndex = useGame((state) => state.currentTeamIndex);
   return (
     <section aria-label="Scoreboard">
       {initial && (
         <div aria-hidden="true" className="scores score-skeleton hidden">
-          {Array.from({ length: MAX_TEAMS }, (_, index) => (
+          {Array.from({ length: maxTeams }, (_, index) => (
             <div key={index} className="flex flex-col items-center">
               <span className="section-label flex h-lh items-center">
                 <span className="h-2.5 w-11 rounded-sm bg-border" />

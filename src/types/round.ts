@@ -3,7 +3,7 @@ import type { Card } from "./cards";
 export type RoundStatus = "idle" | "playing" | "paused";
 export type CardOutcome = "correct" | "skip";
 
-export type RoundTimer = {
+export type Timer = {
   durationMs: number;
   deadline: number;
   pausedAt: number | null;
@@ -15,12 +15,12 @@ export type Round = {
   cards: Card[];
   current: number;
   previous: number | null;
-  previewing: boolean;
-  timer: RoundTimer;
+  showPrevious: boolean;
+  timer: Timer;
   remainingAtDrawMs: number;
   correct: number;
   skips: number;
   skipStreak: number;
   longestSkipStreak: number;
-  scoreDelta: number;
+  scoreChange: number;
 };
