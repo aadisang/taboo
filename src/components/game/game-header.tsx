@@ -1,5 +1,6 @@
 import { CircleHelp, Pause, Play, Settings2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { Toolbar, ToolbarButton } from "@/components/ui/toolbar";
 import { togglePause } from "@/lib/game/round-actions";
 import { useSecondsLeft } from "@/stores/countdown-store";
@@ -7,7 +8,12 @@ import { useGameStore } from "@/stores/game-store";
 import type { GameHeaderProps } from "@/types/game-ui";
 import { formatGameTime } from "@/utils/format-game-time";
 
-export function GameHeader({ onOpenSettings, onWarmSettings, helpOpen }: GameHeaderProps) {
+export function GameHeader({
+  onOpenSettings,
+  onWarmSettings,
+  settingsLoading,
+  helpOpen,
+}: GameHeaderProps) {
   const seconds = useSecondsLeft();
   const time = seconds === null ? null : formatGameTime(seconds);
   const team = useGameStore((s) => (s.roundNumber ? s.teams[s.currentTeamIndex]?.name : null));
@@ -57,13 +63,14 @@ export function GameHeader({ onOpenSettings, onWarmSettings, helpOpen }: GameHea
         <ToolbarButton
           render={<Button variant="ghost" size="icon" />}
           id="settings-trigger"
+          aria-busy={settingsLoading}
           onClick={onOpenSettings}
           onPointerEnter={onWarmSettings}
           onFocus={onWarmSettings}
           onPointerDown={onWarmSettings}
           aria-label="Open settings"
         >
-          <Settings2 />
+          {settingsLoading ? <Spinner /> : <Settings2 />}
         </ToolbarButton>
       </Toolbar>
       <span role="status" className="ph-no-capture sr-only">

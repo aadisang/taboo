@@ -48,7 +48,7 @@ export default function SettingsDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen} onClose={onClose}>
-      <DialogPopup ref={popup} initialFocus={popup}>
+      <DialogPopup ref={popup} initialFocus={popup} className="h-[32rem]">
         <DialogTitle className="sr-only">Settings</DialogTitle>
 
         <form onSubmit={onSubmit} className="contents">

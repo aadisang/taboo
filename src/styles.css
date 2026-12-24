@@ -121,18 +121,55 @@
     scroll-margin-top: 4rem;
   }
 
-  /* Reserve the saved team's layout until the local store takes over. */
+  /* The placeholders and real scores share the same columns and type scale. */
+  .scores {
+    justify-content: center;
+    column-gap: 1.5rem;
+
+    > * {
+      flex: 0 1 6rem;
+      min-width: 0;
+    }
+
+    .score {
+      margin-top: 0.25rem;
+      font-size: var(--text-5xl);
+      line-height: 1;
+    }
+
+    @media (width >= 40rem) {
+      column-gap: 3.5rem;
+      .score {
+        font-size: var(--text-6xl);
+      }
+    }
+  }
+
+  .scores.compact,
+  html:not([data-saved-game="2"], [data-saved-game="3"]) .score-skeleton {
+    flex-wrap: wrap;
+    gap: 0.5rem 0;
+    > * {
+      flex-basis: 25%;
+      padding-inline: 0.25rem;
+    }
+    .score {
+      margin-top: 0;
+      font-size: var(--text-2xl);
+      line-height: 2rem;
+    }
+    @media (width >= 40rem) {
+      row-gap: 1rem;
+      .score {
+        font-size: var(--text-4xl);
+        line-height: 2.5rem;
+      }
+    }
+  }
+
   html[data-saved-game] main[data-initial] {
     .score-skeleton {
       display: flex;
-      row-gap: 0.5rem;
-      @media (width >= 40rem) {
-        row-gap: 1rem;
-      }
-
-      > div > :first-child {
-        height: 1lh;
-      }
     }
 
     .score-skeleton + ul {
@@ -149,35 +186,12 @@
     display: none;
   }
 
-  html:is([data-saved-game="2"], [data-saved-game="3"]) .score-skeleton {
-    column-gap: 1.5rem;
-    @media (width >= 40rem) {
-      column-gap: 3.5rem;
-    }
-  }
-
-  html:not([data-saved-game="2"], [data-saved-game="3"]) .score-skeleton > div {
-    width: 25%;
-    > :last-child {
-      margin-top: 0;
-      font-size: var(--text-2xl);
-      line-height: var(--text-2xl--line-height);
-      @media (width >= 40rem) {
-        font-size: var(--text-4xl);
-        line-height: var(--text-4xl--line-height);
-      }
-    }
-  }
-
   html[data-played] main[data-initial] {
-    h1 {
-      padding-block: 3px;
-      margin-right: 2.25rem;
-      @media (width < 40rem) {
-        margin-right: 2.5rem;
-      }
-      @media (pointer: coarse) {
-        margin-right: 3rem;
+    [data-slot="toolbar"]::before {
+      content: "";
+      width: 2.25rem;
+      @media (width >= 40rem) {
+        width: 2rem;
       }
     }
 
@@ -190,21 +204,20 @@
       content: "";
       display: block;
       width: 4rem;
-      height: 0.875rem;
+      height: 1lh;
+      border-block: 3px solid var(--background);
       border-radius: var(--radius-sm);
       background: var(--border);
     }
+  }
 
-    .welcome {
-      flex-direction: column;
-      justify-content: center;
-      padding-bottom: 8rem;
-      @media (width >= 32rem) and (height <= 30rem) {
-        padding-bottom: 0;
-        > :last-child {
-          margin-top: 0.75rem;
-        }
-      }
+  .between-rounds,
+  html[data-played] main[data-initial] .welcome {
+    flex-direction: column;
+    justify-content: center;
+    padding-bottom: 8rem;
+    @media (width >= 32rem) and (height <= 30rem) {
+      padding-bottom: 0;
     }
   }
 
@@ -278,6 +291,13 @@
     }
   }
 
+  @media (height < 40rem) {
+    .round-panel article + p,
+    .round-panel article + p + div {
+      margin-top: 0.25rem;
+    }
+  }
+
   /* On short landscape screens keep the word, traps and controls together above the scores. */
   @media (width >= 32rem) and (height <= 30rem) {
     main:has(.game-content) {
@@ -315,7 +335,7 @@
         }
       }
 
-      .round-panel:not(.welcome) > div {
+      .round-panel:not(.welcome, .between-rounds) > div {
         margin-top: 0.75rem;
       }
     }
@@ -387,7 +407,7 @@
       scale: 0.97;
     }
 
-    .round-panel:has(h2):not(.welcome) {
+    .round-panel:not(.welcome, .between-rounds) {
       animation: reveal-round 180ms var(--ease-out);
     }
 

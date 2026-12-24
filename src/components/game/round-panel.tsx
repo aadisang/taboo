@@ -58,7 +58,7 @@ export function RoundPanel({ deckStatus, onStartRound }: RoundPanelProps) {
   return (
     <section
       id="main-content"
-      className={hasPlayed ? "round-panel pb-32" : "round-panel welcome gap-6"}
+      className={hasPlayed ? "round-panel between-rounds" : "round-panel welcome gap-6"}
     >
       {!hasPlayed && (
         <div className="w-full">

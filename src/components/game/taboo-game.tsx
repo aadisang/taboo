@@ -3,7 +3,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
 import { useGameShortcuts } from "@/hooks/use-game-shortcuts";
 import { trackFeature } from "@/lib/analytics/game-events";
 import { startRound, togglePause } from "@/lib/game/round-actions";
@@ -99,6 +98,7 @@ export function TabooGame() {
         <GameHeader
           onOpenSettings={openSettings}
           onWarmSettings={warmSettings}
+          settingsLoading={Dialog === "loading"}
           helpOpen={helpOpen}
         />
         {hasPlayed && (
@@ -129,9 +129,7 @@ export function TabooGame() {
           <KeyboardShortcuts status={status} />
         </footer>
       </main>
-      {Dialog === "loading" ? (
-        <Spinner className="fixed right-4 bottom-4 size-5" />
-      ) : Dialog === "error" ? (
+      {Dialog === "error" ? (
         <div
           role="alert"
           className="fixed inset-x-0 bottom-0 flex items-center justify-center gap-3 bg-popover p-3"
@@ -142,7 +140,7 @@ export function TabooGame() {
           </Button>
         </div>
       ) : (
-        Dialog && <Dialog onClose={close} />
+        Dialog && Dialog !== "loading" && <Dialog onClose={close} />
       )}
     </>
   );
