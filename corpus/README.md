@@ -103,15 +103,14 @@ Python 3 is needed for the corpus commands. It uses only the standard library.
 ```sh
 vp run corpus:audit
 vp run corpus:words
-vp run corpus:build
 vp check
 vp run build
 ```
 
 - `corpus:words` downloads the EFF list once, verifies the SHA-256 in `eff-source.json`, and caches the unchanged source under `corpus/.cache/`. It fails if the content changes. Remove the cache to retry the original URL; review a changed source before changing the pin.
-- It writes `corpus/candidates.json`, carrying source metadata and an explicit unreviewed status. Case, punctuation and spacing duplicates are removed against the current deck and within the source. Inflections and semantic aliases are still candidates for manual rejection.
+- It fetches the published `/cards.json` on each run and writes `corpus/candidates.json`, excluding normalized matches in the live deck, the editorial batch and the source list. Inflections and semantic aliases still need manual review.
 - Both cache and candidate output are gitignored. They are local research artifacts, not runtime inputs. Rerunning the command reconstructs them.
-- `expansion.json` contains `[category, target, five bans, two routes]` per row. Edit this source, then run `corpus:build`. The generated `src/data/expansion-cards.ts` contains only target/bans tuples, keeping editorial notes out of the client bundle.
+- `expansion.json` records the original editorial batch as `[category, target, five bans, two routes]` per row. The offline audit checks duplicates within this batch. Publish gameplay changes directly to the `cards` key in Vercel Global Config.
 - `corpus:audit` checks the expansion's shape, spelling format, distinct bans, duplicate targets, target-component bans and simple forbidden-word leaks in routes. It does not claim to spellcheck English or judge semantics.
 
 ### Why the importer stops at candidates
