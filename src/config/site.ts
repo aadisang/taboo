@@ -1,6 +1,6 @@
 import { env } from "@/env/server";
 
-const origin = env.SITE_URL.replace(/\/+$/, "");
+const origin = `https://${env.VERCEL_PROJECT_PRODUCTION_URL}`;
 
 export const site = {
   origin,

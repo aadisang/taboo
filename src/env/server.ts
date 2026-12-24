@@ -11,7 +11,7 @@ export const env = createEnv({
   server: {
     GLOBAL_CONFIG: connection,
     EDGE_CONFIG: connection,
-    SITE_URL: z.url({ protocol: /^https?$/ }).default("https://taboo.aadisanghvi.com"),
+    VERCEL_PROJECT_PRODUCTION_URL: z.hostname().default("taboo.aadisanghvi.com"),
   },
   experimental__runtimeEnv: {},
   emptyStringAsUndefined: true,

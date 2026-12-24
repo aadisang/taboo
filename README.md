@@ -21,7 +21,7 @@ vp run dev
 
 T3 Env checks these values when you build or start the app.
 
-- `SITE_URL` sets the public site address. The default is `https://taboo.aadisanghvi.com`.
+- Vercel sets `VERCEL_PROJECT_PRODUCTION_URL` to the production domain, even for previews. The app uses `taboo.aadisanghvi.com` if the variable is absent.
 - `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` enables analytics. Leave it empty to disable analytics.
 - `NEXT_PUBLIC_POSTHOG_HOST` sets the PostHog server address. The default is `https://us.i.posthog.com`.
 
