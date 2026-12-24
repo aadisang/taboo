@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import { immer } from "zustand/middleware/immer";
 import { defaultSettings, defaultTeams, saveKey } from "@/config/game";
 import { progressSchema, savedGameSchema } from "@/schema/game";
 import type { GameState } from "@/types/game";
@@ -9,7 +10,7 @@ export const useSaveFailed = create<boolean>(() => false);
 
 export const useGame = create<GameState>()(
   persist(
-    (): GameState => ({
+    immer((): GameState => ({
       settings: defaultSettings,
       teams: defaultTeams,
       currentTeamIndex: 0,
@@ -18,7 +19,7 @@ export const useGame = create<GameState>()(
       deckVersion: null,
       usedCardIds: [],
       drawPile: [],
-    }),
+    })),
     {
       name: saveKey,
       version: 7,
