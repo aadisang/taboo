@@ -1,6 +1,6 @@
-const origin = (process.env.SITE_URL ?? "https://taboo.aadisanghvi.com").replace(/\/+$/, "");
+import { env } from "@/env/server";
 
-export const bannerCookie = "taboo-dismissed-update";
+const origin = env.SITE_URL.replace(/\/+$/, "");
 
 export const site = {
   origin,

@@ -1,6 +1,7 @@
 import type { Settings, Team } from "@/types/game";
 
 export const saveKey = "taboo-game-storage";
+export const bannerCookie = "taboo-dismissed-update";
 
 export const defaultTeams: Team[] = [
   { id: "team-1", name: "Team 1", score: 0 },

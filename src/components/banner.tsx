@@ -5,7 +5,7 @@ import { X } from "lucide-react";
 import { useCallback, useState } from "react";
 import { observeBanner, trackBanner } from "@/analytics/banner";
 import { Button } from "@/components/ui/button";
-import { bannerCookie } from "@/config/site";
+import { bannerCookie } from "@/config/game";
 import { useGame, useSaveFailed } from "@/store/game";
 import type { Banner as BannerProps } from "@/types/banner";
 

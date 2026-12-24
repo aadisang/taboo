@@ -1,29 +1,23 @@
-import { get } from "@vercel/global-config";
+import { createClient } from "@vercel/global-config";
 import { cacheLife } from "next/cache";
-import { cookies } from "next/headers";
-import { bannerCookie } from "@/config/site";
+import { env } from "@/env/server";
 import { bannerSchema } from "@/schema/banner";
 import { deckSchema } from "@/schema/deck";
 
-const configured = Boolean(process.env.GLOBAL_CONFIG || process.env.EDGE_CONFIG);
+const connection = env.GLOBAL_CONFIG ?? env.EDGE_CONFIG;
+const config = connection ? createClient(connection) : null;
 
 export async function loadCards() {
-  return configured ? deckSchema.parse(await get("cards")) : null;
+  return config ? deckSchema.parse(await config.get("cards")) : null;
 }
 
-async function loadBanner() {
+export async function loadBanner() {
   "use cache";
   cacheLife({ revalidate: 15, expire: 30 });
-  if (!configured) return null;
-  return bannerSchema.safeParse(await get("banner")).data ?? null;
-}
-
-export async function getBanner() {
-  const dismissed = (await cookies()).get(bannerCookie)?.value;
   try {
-    const banner = await loadBanner();
-    return banner && banner.id !== dismissed ? banner : null;
+    return bannerSchema.nullish().parse(await config?.get("banner"));
   } catch {
+    console.warn("Cannot read the announcement from Global Config.");
     return null;
   }
 }

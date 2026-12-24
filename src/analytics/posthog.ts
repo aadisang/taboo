@@ -1,7 +1,8 @@
 import type { PostHog } from "posthog-js/dist/module.slim";
+import { env } from "@/env/client";
 import type { AnalyticsEvent } from "@/types/analytics";
 
-const token = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
+const token = env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
 const pageExit = { transport: "sendBeacon", send_instantly: true } as const;
 export const analyticsEnabled = Boolean(token);
 let client: Promise<PostHog | null> | undefined;
@@ -15,7 +16,7 @@ async function loadPostHog(projectToken: string) {
     import("posthog-js/dist/extension-bundles"),
   ]);
   posthog.init(projectToken, {
-    api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com",
+    api_host: env.NEXT_PUBLIC_POSTHOG_HOST,
     defaults: "2026-08-30",
     capture_pageview: true,
     persistence: "sessionStorage",

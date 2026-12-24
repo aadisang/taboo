@@ -10,19 +10,27 @@ Play Taboo for free in your browser. Give clues to help your team guess the word
 
 ## Start the game
 
-In `.env.local`, set `GLOBAL_CONFIG` to the connection string for your Vercel Global Config store. You can also use `EDGE_CONFIG`. The store must contain a `cards` key.
+In `.env.local`, set `GLOBAL_CONFIG` to the connection string for your Vercel Global Config store. The app uses `EDGE_CONFIG` if `GLOBAL_CONFIG` is empty. The store must contain a `cards` key.
 
 ```bash
 vp install
 vp run dev
 ```
 
+## Optional settings
+
+T3 Env checks these values when you build or start the app.
+
+- `SITE_URL` sets the public site address. The default is `https://taboo.aadisanghvi.com`.
+- `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` enables analytics. Leave it empty to disable analytics.
+- `NEXT_PUBLIC_POSTHOG_HOST` sets the PostHog server address. The default is `https://us.i.posthog.com`.
+
 ## Software
 
 - React 19
 - Next.js App Router
 - Tailwind CSS v4
-- Zustand
+- Zustand with Immer
 - Vite+
 
 ## Update cards

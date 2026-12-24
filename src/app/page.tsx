@@ -1,12 +1,15 @@
+import { cookies } from "next/headers";
 import { Suspense } from "react";
 import { Banner } from "@/components/banner";
 import { Game } from "@/components/game/play";
-import { getBanner } from "@/config/remote";
+import { bannerCookie } from "@/config/game";
+import { loadBanner } from "@/config/remote";
 import { QueryProvider } from "./provider";
 
 async function Announcement() {
-  const banner = await getBanner();
-  return banner && <Banner key={banner.id} {...banner} />;
+  const banner = await loadBanner();
+  if (!banner || (await cookies()).get(bannerCookie)?.value === banner.id) return null;
+  return <Banner key={banner.id} {...banner} />;
 }
 
 export default function HomePage() {
