@@ -14,9 +14,9 @@ import {
 } from "@/components/ui/dialog";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { MAX_TEAMS, MIN_TEAMS, SETTINGS_FIELDS } from "@/config/game";
+import { MAX_TEAMS, MIN_TEAMS, SETTINGS_FIELDS, SETTINGS_LIMITS } from "@/config/game";
 import { applySettings } from "@/lib/game/game-actions";
-import { gameSettingsSchema, settingsFormSchema } from "@/lib/schemas/game";
+import { settingsFormSchema } from "@/lib/schemas/game";
 import { useGameStore } from "@/stores/game-store";
 import type { SettingsFormOutput, SettingsFormValues, Team } from "@/types/game";
 
@@ -104,7 +104,7 @@ export default function SettingsDialog({ onClose }: { onClose: () => void }) {
 
             <div className="grid grid-cols-2 gap-3">
               {SETTINGS_FIELDS.map(({ name, label }) => {
-                const { minValue, maxValue } = gameSettingsSchema.shape[name];
+                const [min, max] = SETTINGS_LIMITS[name];
                 const error = errors[name];
                 return (
                   <Field key={name}>
@@ -112,8 +112,8 @@ export default function SettingsDialog({ onClose }: { onClose: () => void }) {
                     <Input
                       type="number"
                       inputMode="numeric"
-                      min={minValue ?? undefined}
-                      max={maxValue ?? undefined}
+                      min={min}
+                      max={max}
                       aria-invalid={Boolean(error)}
                       {...register(name)}
                     />

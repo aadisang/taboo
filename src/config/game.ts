@@ -21,5 +21,12 @@ export const SETTINGS_FIELDS = [
   { name: "pointsPerSkip", label: "Skip penalty" },
 ] as const;
 
+export const SETTINGS_LIMITS = {
+  timerDuration: [10, 300],
+  freeSkips: [0, 20],
+  pointsPerCorrect: [1, 25],
+  pointsPerSkip: [0, 25],
+} as const;
+
 export const MIN_TEAMS = 2;
 export const MAX_TEAMS = 8;

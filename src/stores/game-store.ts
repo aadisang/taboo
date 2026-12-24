@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { DEFAULT_SETTINGS, DEFAULT_TEAMS, gameStorageKey } from "@/config/game";
+import { progressSchema, savedGameSchema } from "@/lib/schemas/game";
 import type { GameState } from "@/types/game";
 import type { RoundStatus } from "@/types/round";
 
@@ -35,10 +36,14 @@ export const useGameStore = create<GameState>()(
         removeItem: (key) => window.localStorage.removeItem(key),
       })),
       partialize: ({ round: _round, remaining: _remaining, ...game }) => game,
-      migrate: (saved) => {
-        if (!saved || typeof saved !== "object") return {};
-        const keys = new Set(["settings", "teams", "currentTeamIndex", "roundNumber"]);
-        return Object.fromEntries(Object.entries(saved).filter(([key]) => keys.has(key)));
+      // Old saves predate the current deck history format.
+      migrate: (saved) => progressSchema.safeParse(saved).data ?? {},
+      merge: (saved, initial) => {
+        const result = savedGameSchema.safeParse(saved);
+        if (!result.success) return initial;
+        const game = result.data;
+        if (game.currentTeamIndex >= game.teams.length) game.currentTeamIndex = 0;
+        return { ...initial, ...game };
       },
     },
   ),
