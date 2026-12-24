@@ -1,12 +1,12 @@
 import { Suspense } from "react";
-import { AnnouncementBanner } from "@/components/announcement-banner";
-import { TabooGame } from "@/components/game/taboo-game";
-import { getBanner } from "@/lib/api/global-config";
-import { QueryProvider } from "./query-provider";
+import { Banner } from "@/components/banner";
+import { Game } from "@/components/game/play";
+import { getBanner } from "@/config/remote";
+import { QueryProvider } from "./provider";
 
 async function Announcement() {
   const banner = await getBanner();
-  return banner && <AnnouncementBanner key={banner.id} {...banner} />;
+  return banner && <Banner key={banner.id} {...banner} />;
 }
 
 export default function HomePage() {
@@ -18,7 +18,7 @@ export default function HomePage() {
         </Suspense>
       </div>
       <QueryProvider>
-        <TabooGame />
+        <Game />
       </QueryProvider>
     </div>
   );

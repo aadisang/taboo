@@ -1,18 +1,18 @@
-import { absoluteUrl, siteMetadata } from "@/config/site";
+import { absoluteUrl, site } from "@/config/site";
 
 export function GET() {
   const body = [
-    `# ${siteMetadata.name}`,
+    `# ${site.name}`,
     "",
-    `> ${siteMetadata.shortDescription}`,
+    `> ${site.shortDescription}`,
     "",
-    `${siteMetadata.name} is a free browser-based party word game. Players split into teams, describe a card's main word, avoid the forbidden words, and score points before the timer runs out.`,
+    "One player gives clues. The team must guess the word before the round ends. The player cannot use the five forbidden words.",
     "",
-    "## Primary URLs",
+    "## Links",
     "",
-    `- [Play ${siteMetadata.name}](${siteMetadata.origin}): Canonical homepage and playable game.`,
-    `- [Sitemap](${absoluteUrl("/sitemap.xml")}): XML sitemap for indexable URLs.`,
-    `- [Robots](${absoluteUrl("/robots.txt")}): Crawler access policy.`,
+    `- [Play ${site.name}](${site.origin})`,
+    `- [Sitemap](${absoluteUrl("/sitemap.xml")})`,
+    `- [Crawler rules](${absoluteUrl("/robots.txt")})`,
     "",
   ].join("\n");
 

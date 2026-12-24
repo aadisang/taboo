@@ -12,9 +12,8 @@ export type AnalyticsEvent =
   | "banner_interaction"
   | "deck_loaded";
 
-export type GameFeature = "help" | "settings" | "reset" | "previous" | "pause" | "resume";
+export type Feature = "help" | "settings" | "reset" | "previous" | "pause" | "resume";
 
-export type CardPlay = { activeMs: number; skipStreak: number } & (
-  | { outcome: CardOutcome; input: InputMethod }
-  | { outcome: "timeout"; input: "timer" }
-);
+export type CardPlay =
+  | { outcome: CardOutcome; input: InputMethod; timeLeftMs: number; skipStreak: number }
+  | { outcome: "timeout"; input: "timer"; timeLeftMs: 0; skipStreak: 0 };

@@ -2,39 +2,22 @@
 @source "./app";
 @source "./components";
 
-/* ───────────────────────────────────────────────────────────────────────── */
-/* Design tokens                                                             */
-/* ───────────────────────────────────────────────────────────────────────── */
-/* Three tiers, in order of abstraction:                                     */
-/*   1. Primitive — raw values (hex, rems). Live in :root.                   */
-/*   2. Semantic — intent-named CSS vars (background, muted-foreground).     */
-/*      Exposed to Tailwind through `@theme inline` so they autocomplete     */
-/*      as `bg-background`, `text-muted-foreground`, etc.                    */
-/*   3. Utility classes — reusable component patterns (.kbd, .tabular).      */
-/*                                                                           */
-/* Components MUST NOT introduce arbitrary values (`text-[10px]`,            */
-/* `bg-[var(--anything)]`). If a value isn't yet a token, add it here.       */
-/* ───────────────────────────────────────────────────────────────────────── */
-
 @custom-variant pointer-fine (@media (hover: hover) and (pointer: fine));
 @custom-variant dark (&:is(.dark *));
 
 @theme {
   --font-sans: var(--font-satoshi), ui-sans-serif, system-ui, sans-serif;
 
-  /* Type scale — locked to 5 sizes; do not invent more. */
-  --text-xs: 0.75rem; /* 12 — labels, kbd, captions */
-  --text-sm: 0.875rem; /* 14 — body default */
-  --text-base: 1rem; /* 16 — header brand */
-  --text-2xl: 1.5rem; /* 24 — section hero (Ready to play) */
-  --text-5xl: 3rem; /* 48 — display word */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-2xl: 1.5rem;
+  --text-5xl: 3rem;
 
-  /* Motion */
   --ease-out: cubic-bezier(0.165, 0.84, 0.44, 1);
 
-  /* Radii */
-  --radius-sm: 0.375rem; /* 6 */
-  --radius-lg: 0.75rem; /* 12 */
+  --radius-sm: 0.375rem;
+  --radius-lg: 0.75rem;
 }
 
 @theme inline {
@@ -56,7 +39,6 @@
 }
 
 :root {
-  /* Color primitives — warm near-black palette (one mode only) */
   --background: #111110;
   --foreground: #eeeeec;
   --card: #161614;
@@ -115,29 +97,112 @@
 }
 
 @layer utilities {
-  /* Keep the skip link destination and keyboard focus clear of the sticky header. */
+  /* Keep the selected control below the fixed header. */
   #main-content,
   #main-content button {
     scroll-margin-top: 4rem;
   }
 
-  /* A saved game replaces the default teams and rules as soon as Zustand hydrates. */
-  html[data-saved-game] main[data-initial] {
-    h1,
-    footer {
-      visibility: hidden;
+  .scores {
+    justify-content: center;
+    column-gap: 1.5rem;
+
+    > * {
+      flex: 0 1 6rem;
+      min-width: 0;
     }
 
-    .game-content > section {
-      display: none;
+    .score {
+      margin-top: 0.25rem;
+      font-size: var(--text-5xl);
+      line-height: 1;
     }
 
-    .restoring {
-      display: block;
+    @media (width >= 40rem) {
+      column-gap: 3.5rem;
+      .score {
+        font-size: var(--text-6xl);
+      }
     }
   }
 
-  /* Anchor scores to the viewport, independent of the height of the rules or card. */
+  .scores.compact,
+  html:not([data-saved-game="2"], [data-saved-game="3"]) .score-skeleton {
+    flex-wrap: wrap;
+    gap: 0.5rem 0;
+    > * {
+      flex-basis: 25%;
+      padding-inline: 0.25rem;
+    }
+    .score {
+      margin-top: 0;
+      font-size: var(--text-2xl);
+      line-height: 2rem;
+    }
+    @media (width >= 40rem) {
+      row-gap: 1rem;
+      .score {
+        font-size: var(--text-4xl);
+        line-height: 2.5rem;
+      }
+    }
+  }
+
+  html[data-saved-game] main[data-initial] {
+    .score-skeleton {
+      display: flex;
+    }
+
+    .score-skeleton + ul {
+      display: none;
+    }
+  }
+
+  html[data-saved-game="2"] .score-skeleton > :nth-child(n + 3),
+  html[data-saved-game="3"] .score-skeleton > :nth-child(n + 4),
+  html[data-saved-game="4"] .score-skeleton > :nth-child(n + 5),
+  html[data-saved-game="5"] .score-skeleton > :nth-child(n + 6),
+  html[data-saved-game="6"] .score-skeleton > :nth-child(n + 7),
+  html[data-saved-game="7"] .score-skeleton > :nth-child(n + 8) {
+    display: none;
+  }
+
+  html[data-played] main[data-initial] {
+    [data-slot="toolbar"]::before {
+      content: "";
+      width: 2.25rem;
+      @media (width >= 40rem) {
+        width: 2rem;
+      }
+    }
+
+    h1 bdi,
+    .welcome > :first-child {
+      display: none;
+    }
+
+    h1::before {
+      content: "";
+      display: block;
+      width: 4rem;
+      height: 1lh;
+      border-block: 3px solid var(--background);
+      border-radius: var(--radius-sm);
+      background: var(--border);
+    }
+  }
+
+  .between-rounds,
+  html[data-played] main[data-initial] .welcome {
+    flex-direction: column;
+    justify-content: center;
+    padding-bottom: 8rem;
+    @media (width >= 32rem) and (height <= 30rem) {
+      padding-bottom: 0;
+    }
+  }
+
+  /* Keep scores in place when the card changes. */
   .game-content {
     padding-top: clamp(0rem, 50svh - 23rem, 12rem);
   }
@@ -207,7 +272,13 @@
     }
   }
 
-  /* On short landscape screens keep the word, traps and controls together above the scores. */
+  @media (height < 40rem) {
+    .round-panel article + p,
+    .round-panel article + p + div {
+      margin-top: 0.25rem;
+    }
+  }
+
   @media (width >= 32rem) and (height <= 30rem) {
     main:has(.game-content) {
       > header {
@@ -244,18 +315,16 @@
         }
       }
 
-      .round-panel:not(.welcome) > div {
+      .round-panel:not(.welcome, .between-rounds) > div {
         margin-top: 0.75rem;
       }
     }
   }
 
-  /* Tabular figures for timers, scores, kbd glyphs */
   .tabular {
     font-variant-numeric: tabular-nums;
   }
 
-  /* Section label — small caps muted-foreground over each section */
   .section-label {
     font-size: var(--text-xs);
     text-transform: uppercase;
@@ -263,7 +332,7 @@
     color: var(--muted-foreground);
   }
 
-  /* A light-dismiss click must never activate Resume beneath the popover. */
+  /* A click outside Help must not also resume the round. */
   main:has(#game-help:popover-open)::after {
     content: "";
     position: fixed;
@@ -316,11 +385,11 @@
       scale: 0.97;
     }
 
-    .round-panel:not(.welcome) {
+    .round-panel:not(.welcome, .between-rounds) {
       animation: reveal-round 180ms var(--ease-out);
     }
 
-    main:not([data-initial]) .score-value {
+    main:has([role="timer"]) .score-value {
       animation: settle-score 170ms var(--ease-out);
     }
   }

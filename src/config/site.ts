@@ -1,16 +1,16 @@
-const siteOrigin = (process.env.SITE_URL ?? "https://taboo.aadisanghvi.com").replace(/\/+$/, "");
+const origin = (process.env.SITE_URL ?? "https://taboo.aadisanghvi.com").replace(/\/+$/, "");
 
 export const bannerCookie = "taboo-dismissed-update";
 
-export const siteMetadata = {
-  origin: siteOrigin,
+export const site = {
+  origin,
   name: "Taboo",
   title: "Play Taboo Online | Free Party Word Game",
   socialTitle: "Play Taboo Online",
   description:
-    "Play Taboo online for free in your browser. Split into teams, describe the card, avoid the five forbidden words, and race the timer at parties or game night.",
+    "Play Taboo online for free. Form teams. Help your team guess the word before time runs out. Do not use the five forbidden words.",
   shortDescription:
-    "Free online Taboo game with team scoring, timers, skips, and forbidden word cards.",
+    "Play Taboo for free in your browser. The game keeps time and records each team’s score.",
   themeColorLight: "#fafafa",
   themeColorDark: "#0a0a0a",
   locale: "en_US",
@@ -45,4 +45,4 @@ export const siteMetadata = {
   robots: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
 } as const;
 
-export const absoluteUrl = (path = "/") => new URL(path, siteOrigin).href;
+export const absoluteUrl = (path = "/") => new URL(path, origin).href;

@@ -1,3 +1,3 @@
-import { initAnalytics } from "@/lib/analytics/posthog";
+import { startAnalytics } from "@/analytics/posthog";
 
-initAnalytics();
+startAnalytics();
