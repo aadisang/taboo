@@ -5,7 +5,6 @@
   "type": "module",
   "scripts": {
     "corpus:audit": "python3 -m corpus audit",
-    "corpus:build": "python3 -m corpus build && vp fmt src/data/expansion-cards.ts",
     "corpus:words": "python3 -m corpus candidates",
     "build": "next build",
     "dev": "next dev",

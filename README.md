@@ -10,6 +10,8 @@ Play Taboo online for free in your browser. Split into teams, describe the card,
 
 ## Getting Started
 
+Set `GLOBAL_CONFIG` in `.env.local` to the Vercel Global Config connection string for a store with a `cards` key. `EDGE_CONFIG` is also supported.
+
 ```bash
 vp install
 vp run dev
@@ -25,4 +27,6 @@ vp run dev
 
 ## Card corpus
 
-The deck contains 1,480 cards. See [the corpus methodology and source review](corpus/README.md) for editorial standards, research, real-word candidate lists, and validation commands.
+Publish card changes directly to `cards` in Vercel Global Config. Each entry is `[target, [trap1, trap2, trap3, trap4, trap5]]`. No deployment is needed. If the deck is unavailable or invalid, `/cards.json` returns 503 and players can retry.
+
+See [the corpus methodology and source review](corpus/README.md) for editorial standards, research, real-word candidate lists, and validation commands.
