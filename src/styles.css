@@ -121,19 +121,90 @@
     scroll-margin-top: 4rem;
   }
 
-  /* A saved game replaces the default teams and rules as soon as Zustand hydrates. */
+  /* Reserve the saved team's layout until the local store takes over. */
   html[data-saved-game] main[data-initial] {
-    h1,
-    footer {
-      visibility: hidden;
+    .score-skeleton {
+      display: flex;
+      row-gap: 0.5rem;
+      @media (width >= 40rem) {
+        row-gap: 1rem;
+      }
+
+      > div > :first-child {
+        height: 1lh;
+      }
     }
 
-    .game-content > section {
+    .score-skeleton + ul {
+      display: none;
+    }
+  }
+
+  html[data-saved-game="2"] .score-skeleton > :nth-child(n + 3),
+  html[data-saved-game="3"] .score-skeleton > :nth-child(n + 4),
+  html[data-saved-game="4"] .score-skeleton > :nth-child(n + 5),
+  html[data-saved-game="5"] .score-skeleton > :nth-child(n + 6),
+  html[data-saved-game="6"] .score-skeleton > :nth-child(n + 7),
+  html[data-saved-game="7"] .score-skeleton > :nth-child(n + 8) {
+    display: none;
+  }
+
+  html:is([data-saved-game="2"], [data-saved-game="3"]) .score-skeleton {
+    column-gap: 1.5rem;
+    @media (width >= 40rem) {
+      column-gap: 3.5rem;
+    }
+  }
+
+  html:not([data-saved-game="2"], [data-saved-game="3"]) .score-skeleton > div {
+    width: 25%;
+    > :last-child {
+      margin-top: 0;
+      font-size: var(--text-2xl);
+      line-height: var(--text-2xl--line-height);
+      @media (width >= 40rem) {
+        font-size: var(--text-4xl);
+        line-height: var(--text-4xl--line-height);
+      }
+    }
+  }
+
+  html[data-played] main[data-initial] {
+    h1 {
+      padding-block: 3px;
+      margin-right: 2.25rem;
+      @media (width < 40rem) {
+        margin-right: 2.5rem;
+      }
+      @media (pointer: coarse) {
+        margin-right: 3rem;
+      }
+    }
+
+    h1 bdi,
+    .welcome > :first-child {
       display: none;
     }
 
-    .restoring {
+    h1::before {
+      content: "";
       display: block;
+      width: 4rem;
+      height: 0.875rem;
+      border-radius: var(--radius-sm);
+      background: var(--border);
+    }
+
+    .welcome {
+      flex-direction: column;
+      justify-content: center;
+      padding-bottom: 8rem;
+      @media (width >= 32rem) and (height <= 30rem) {
+        padding-bottom: 0;
+        > :last-child {
+          margin-top: 0.75rem;
+        }
+      }
     }
   }
 
@@ -316,11 +387,11 @@
       scale: 0.97;
     }
 
-    .round-panel:not(.welcome) {
+    .round-panel:has(h2):not(.welcome) {
       animation: reveal-round 180ms var(--ease-out);
     }
 
-    main:not([data-initial]) .score-value {
+    main:has([role="timer"]) .score-value {
       animation: settle-score 170ms var(--ease-out);
     }
   }

@@ -13,6 +13,34 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+it("keeps the last validated deck playable when a refresh fails", async () => {
+  const client = new QueryClient();
+  const headers = { ETag: 'W/"saved"' };
+  const put = vi.fn();
+  const match = async () => Response.json(rows, { headers });
+  vi.stubGlobal("caches", { open: async () => ({ match, put }) });
+  let versionAtRefresh;
+  vi.stubGlobal("fetch", async () => {
+    versionAtRefresh = client.getQueryData(deckQuery.queryKey)?.version;
+    return Response.json([], { headers });
+  });
+  await expect(client.fetchQuery({ ...deckQuery, retry: false })).rejects.toThrow();
+  expect(versionAtRefresh).toBe(headers.ETag);
+  expect(client.getQueryData(deckQuery.queryKey)?.version).toBe(headers.ETag);
+  expect(put).not.toHaveBeenCalled();
+});
+
+it("replaces a corrupt local deck with a validated response", async () => {
+  const put = vi.fn().mockResolvedValue(undefined);
+  const match = async () => Response.json([]);
+  vi.stubGlobal("caches", { open: async () => ({ match, put }) });
+  const headers = { ETag: 'W/"fresh"' };
+  vi.stubGlobal("fetch", async () => Response.json(rows, { headers }));
+  const deck = await new QueryClient().fetchQuery(deckQuery);
+  expect(deck.version).toBe(headers.ETag);
+  expect(put).toHaveBeenCalledWith("/cards.json", expect.any(Response));
+});
+
 it("retries a malformed deck without caching it as a successful load", async () => {
   const capture = vi.spyOn(analytics, "capture");
   const headers = { ETag: 'W/"v1"' };

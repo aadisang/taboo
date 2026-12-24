@@ -45,8 +45,8 @@ export function TabooGame() {
   const [helpOpen, setHelpOpen] = useState(false);
 
   function start(input: InputMethod) {
-    if (deck.isError) return void deck.refetch();
     if (deck.data) startRound(deck.data, input);
+    else if (deck.isError) void deck.refetch();
   }
 
   async function openSettings() {
@@ -118,11 +118,12 @@ export function TabooGame() {
           className="game-content flex flex-1 flex-col gap-6 sm:gap-12"
           inert={Dialog === "loading"}
         >
-          <p className="restoring hidden text-center text-muted-foreground" role="status">
-            Restoring game…
-          </p>
-          <Scoreboard />
-          <RoundPanel key={status} deckStatus={deck.status} onStartRound={() => start("button")} />
+          <Scoreboard initial={initial} />
+          <RoundPanel
+            key={status}
+            deckStatus={deck.data ? "success" : deck.status}
+            onStartRound={() => start("button")}
+          />
         </div>
         <footer className="mt-6 hidden pointer-fine:block sm:mt-12">
           <KeyboardShortcuts status={status} />

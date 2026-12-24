@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
-import { gameStorageKey } from "@/config/game";
+import { gameStorageKey, MAX_TEAMS, MIN_TEAMS } from "@/config/game";
 import { absoluteUrl, siteMetadata as site } from "@/config/site";
 import { structuredData } from "@/config/structured-data";
 import "../styles.css";
@@ -73,7 +73,15 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         {/* Keep the first-time rules and default scores out of a returning player's first paint. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{if(JSON.parse(localStorage.getItem("${gameStorageKey}"))?.state?.teams)document.documentElement.dataset.savedGame=""}catch{}`,
+            __html: `try {
+              const game = JSON.parse(localStorage.getItem("${gameStorageKey}"))?.state;
+              const count = game?.teams?.length;
+              if (Array.isArray(game?.teams) && count >= ${MIN_TEAMS} && count <= ${MAX_TEAMS}) {
+                const root = document.documentElement;
+                root.dataset.savedGame = count;
+                if (game.roundNumber > 0) root.dataset.played = "";
+              }
+            } catch {}`,
           }}
         />
         <meta property="og:updated_time" content={site.lastModified} />
