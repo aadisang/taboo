@@ -1,34 +1,18 @@
 import { X } from "lucide-react";
-import { cva, type VariantProps } from "class-variance-authority";
 import { clsx } from "clsx";
 import { useState, type ComponentProps, type MouseEventHandler } from "react";
 import { Button } from "@/components/ui/button";
 
-// Coss Alert composition, with a compact page-wide announcement variant.
-const alertVariants = cva("relative grid w-full text-foreground", {
-  variants: {
-    variant: {
-      default:
-        "grid-cols-[1fr_auto] gap-x-2 gap-y-0.5 rounded-xl border border-border px-3.5 py-3 text-sm",
-      banner:
-        "grid-cols-[minmax(2.75rem,1fr)_auto_minmax(2.75rem,1fr)] items-center border-border border-b bg-muted text-xs",
-    },
-  },
-  defaultVariants: { variant: "default" },
-});
-
 export function Alert({
   className,
-  variant,
   children,
   onDismiss,
   dismissLabel = "Dismiss alert",
   ...props
-}: ComponentProps<"div"> &
-  VariantProps<typeof alertVariants> & {
-    onDismiss?: MouseEventHandler<HTMLButtonElement>;
-    dismissLabel?: string;
-  }) {
+}: ComponentProps<"div"> & {
+  onDismiss?: MouseEventHandler<HTMLButtonElement>;
+  dismissLabel?: string;
+}) {
   const [dismissed, setDismissed] = useState(false);
   if (dismissed) return null;
 
@@ -36,7 +20,10 @@ export function Alert({
     <div
       role="alert"
       data-slot="alert"
-      className={alertVariants({ variant, className })}
+      className={clsx(
+        "relative grid w-full grid-cols-[minmax(2.75rem,1fr)_auto_minmax(2.75rem,1fr)] items-center border-border border-b bg-muted text-xs text-foreground",
+        className,
+      )}
       {...props}
     >
       {children}

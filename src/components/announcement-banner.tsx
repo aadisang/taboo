@@ -25,7 +25,6 @@ export function AnnouncementBanner({ id, message }: Banner) {
     >
       <Alert
         ref={banner}
-        variant="banner"
         className="h-12"
         role="region"
         aria-label="Banner"

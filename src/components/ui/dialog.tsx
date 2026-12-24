@@ -95,16 +95,12 @@ export function DialogPanel({
 
 export function DialogFooter({
   className,
-  variant = "default",
   ...props
-}: React.HTMLAttributes<HTMLDivElement> & {
-  variant?: "default" | "bare";
-}): React.ReactElement {
+}: React.HTMLAttributes<HTMLDivElement>): React.ReactElement {
   return (
     <div
       className={cn(
-        "flex shrink-0 flex-row flex-wrap items-center justify-end gap-2 px-5 py-3",
-        variant === "default" && "border-border border-t bg-muted/30",
+        "flex shrink-0 flex-row flex-wrap items-center justify-end gap-2 border-border border-t bg-muted/30 px-5 py-3",
         className,
       )}
       data-slot="dialog-footer"

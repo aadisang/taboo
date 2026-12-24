@@ -30,7 +30,6 @@ export async function GET(request: Request) {
   const headers = {
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": `public, max-age=${ttl}, s-maxage=${ttl}`,
-    "X-Deck-Source": "remote",
     ETag: etag,
   };
   if (ifNoneMatch === etag) {

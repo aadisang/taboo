@@ -16,7 +16,6 @@ export async function fetchDeck(signal: AbortSignal, retry: boolean): Promise<De
       outcome: "success",
       retry,
       version,
-      source: response.headers.get("X-Deck-Source"),
       load_ms: Math.round(performance.now() - started),
     });
     return { version, cards };
