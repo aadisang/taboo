@@ -12,15 +12,28 @@ async function readDeck(response: Response): Promise<Deck> {
   return { version, cards: rows.map(([word, traps]) => ({ word, traps })) };
 }
 
-async function fetchDeck(signal: AbortSignal, retry: boolean, cache?: Cache): Promise<Deck> {
+async function openCache() {
+  try {
+    return await caches.open("taboo-deck");
+  } catch {
+    // Private browsing and restricted storage can disable Cache Storage.
+    return undefined;
+  }
+}
+
+async function fetchDeck(
+  signal: AbortSignal,
+  retry: boolean,
+  cache: Promise<Cache | undefined>,
+): Promise<Deck> {
   const started = performance.now();
   try {
     const response = await fetch(deckUrl, {
       signal: AbortSignal.any([signal, AbortSignal.timeout(10_000)]),
     });
-    const copy = cache && response.clone();
+    const copy = response.clone();
     const deck = await readDeck(response);
-    if (copy) void cache.put(deckUrl, copy).catch(() => {});
+    if (!signal.aborted) void cache.then((store) => store?.put(deckUrl, copy)).catch(() => {});
     capture("deck_loaded", {
       outcome: "success",
       retry,
@@ -42,21 +55,21 @@ async function fetchDeck(signal: AbortSignal, retry: boolean, cache?: Cache): Pr
 
 export const deckQuery = queryOptions({
   queryKey: ["deck", "current"] as const,
-  queryFn: async ({ signal, client, queryKey }) => {
+  queryFn: ({ signal, client, queryKey }) => {
     const state = client.getQueryState(queryKey);
     const retry = Boolean(state?.fetchFailureCount || state?.errorUpdateCount);
-    let cache: Cache | undefined;
-    try {
-      cache = await caches.open("taboo-deck");
-      if (!state?.data && !retry) {
-        const saved = await cache.match(deckUrl);
-        if (saved) {
+    const cache = openCache();
+    // Neither source waits for the other. A late cache hit must never replace fresh cards.
+    if (!state?.data && !retry) {
+      void cache
+        .then(async (store) => {
+          const saved = await store?.match(deckUrl);
+          if (!saved || signal.aborted || client.getQueryData(queryKey)) return;
           const deck = await readDeck(saved);
-          if (!signal.aborted) client.setQueryData(queryKey, deck);
-        }
-      }
-    } catch {
-      // An unavailable or invalid local cache must never prevent a fresh load.
+          if (!signal.aborted)
+            client.setQueryData(queryKey, (current) => (current ? undefined : deck));
+        })
+        .catch(() => {});
     }
     return fetchDeck(signal, retry, cache);
   },

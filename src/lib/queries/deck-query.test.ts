@@ -19,15 +19,30 @@ it("keeps the last validated deck playable when a refresh fails", async () => {
   const put = vi.fn();
   const match = async () => Response.json(rows, { headers });
   vi.stubGlobal("caches", { open: async () => ({ match, put }) });
-  let versionAtRefresh;
-  vi.stubGlobal("fetch", async () => {
-    versionAtRefresh = client.getQueryData(deckQuery.queryKey)?.version;
-    return Response.json([], { headers });
-  });
-  await expect(client.fetchQuery({ ...deckQuery, retry: false })).rejects.toThrow();
-  expect(versionAtRefresh).toBe(headers.ETag);
+  const refresh = Promise.withResolvers<Response>();
+  vi.stubGlobal("fetch", () => refresh.promise);
+  const result = client.fetchQuery({ ...deckQuery, retry: false });
+  await vi.waitFor(() =>
+    expect(client.getQueryData(deckQuery.queryKey)?.version).toBe(headers.ETag),
+  );
+  refresh.resolve(Response.json([], { headers }));
+  await expect(result).rejects.toThrow();
   expect(client.getQueryData(deckQuery.queryKey)?.version).toBe(headers.ETag);
   expect(put).not.toHaveBeenCalled();
+});
+
+it("starts with fresh cards without waiting for a slow cache or letting it roll back the deck", async () => {
+  const client = new QueryClient();
+  const saved = Promise.withResolvers<Response>();
+  const match = () => saved.promise;
+  vi.stubGlobal("caches", { open: async () => ({ match, put: async () => {} }) });
+  const headers = { ETag: 'W/"fresh"' };
+  vi.stubGlobal("fetch", async () => Response.json(rows, { headers }));
+  const deck = await client.fetchQuery(deckQuery);
+  expect(deck.version).toBe(headers.ETag);
+  saved.resolve(Response.json(rows, { headers: { ETag: 'W/"old"' } }));
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(client.getQueryData(deckQuery.queryKey)?.version).toBe(headers.ETag);
 });
 
 it("replaces a corrupt local deck with a validated response", async () => {
