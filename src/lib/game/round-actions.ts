@@ -8,7 +8,7 @@ import type { CardOutcome } from "@/types/round";
 import { drawCard } from "./draw-card";
 import { createRoundTimer, remainingMs, toggleTimer } from "./round-timer";
 
-export function startRound({ version, cards }: Deck, input: InputMethod = "button") {
+export function startRound({ version, cards }: Deck, input: InputMethod) {
   const game = useGameStore.getState();
   if (game.round) return;
   const history = game.deckVersion === version ? game : { usedCardIds: [], remaining: [] };
