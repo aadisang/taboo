@@ -2,6 +2,7 @@ import type { PostHog } from "posthog-js/dist/module.slim";
 import type { AnalyticsEvent } from "@/types/analytics";
 
 const token = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
+const pageExit = { transport: "sendBeacon", send_instantly: true } as const;
 export const analyticsEnabled = Boolean(token);
 let client: Promise<PostHog | null> | undefined;
 
@@ -42,13 +43,6 @@ export function capture(
   event: AnalyticsEvent,
   properties: Record<string, string | number | boolean | null>,
 ) {
-  void client?.then((posthog) =>
-    posthog?.capture(
-      event,
-      properties,
-      properties.reason === "page_exit"
-        ? { transport: "sendBeacon", send_instantly: true }
-        : undefined,
-    ),
-  );
+  const options = properties.reason === "page_exit" ? pageExit : undefined;
+  void client?.then((posthog) => posthog?.capture(event, properties, options));
 }

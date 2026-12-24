@@ -35,21 +35,18 @@ function expansion(index: number) {
   return "later";
 }
 
-export function trackCard(
-  { round, deckVersion }: GameState,
-  { outcome, input, activeMs, skipStreak }: CardPlay,
-) {
+export function trackCard({ round, deckVersion }: GameState, play: CardPlay) {
   if (!analyticsEnabled || !round) return;
-  const elapsedMs = activeMs - round.cardStartedMs;
+  const elapsedMs = round.remainingAtDrawMs - play.remaining;
   capture("card_played", {
     word: round.cards[round.current]?.word ?? null,
     version: deckVersion,
     expansion: expansion(round.current),
-    outcome,
-    input,
+    outcome: play.outcome,
+    input: play.input,
     elapsed_ms: elapsedMs,
-    instant_skip: outcome === "skip" && elapsedMs < 2000,
-    skip_streak: skipStreak,
+    instant_skip: play.outcome === "skip" && elapsedMs < 2000,
+    skip_streak: play.skipStreak,
   });
 }
 
@@ -61,7 +58,7 @@ export function trackRoundEnd(game: GameState, reason: "timeout" | "reset" | "pa
   const now = Date.now();
   const activeMs = timer.durationMs - remainingMs(timer, now);
   if (reason === "timeout") {
-    trackCard(game, { outcome: "timeout", input: "timer", activeMs, skipStreak: 0 });
+    trackCard(game, { outcome: "timeout", input: "timer", remaining: 0, skipStreak: 0 });
   }
   const scores = game.teams.map((team) => team.score);
   capture(reason === "timeout" ? "round_completed" : "round_abandoned", {

@@ -14,7 +14,6 @@ export type AnalyticsEvent =
 
 export type GameFeature = "help" | "settings" | "reset" | "previous" | "pause" | "resume";
 
-export type CardPlay = { activeMs: number; skipStreak: number } & (
-  | { outcome: CardOutcome; input: InputMethod }
-  | { outcome: "timeout"; input: "timer" }
-);
+export type CardPlay =
+  | { outcome: CardOutcome; input: InputMethod; remaining: number; skipStreak: number }
+  | { outcome: "timeout"; input: "timer"; remaining: 0; skipStreak: 0 };

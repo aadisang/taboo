@@ -5,7 +5,7 @@ import { X } from "lucide-react";
 import { useCallback, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { bannerCookie } from "@/config/site";
-import { observeBanner, trackBannerDismissal } from "@/lib/analytics/banner-events";
+import { observeBanner, trackBanner } from "@/lib/analytics/banner-events";
 import { useGameStore, useSaveFailed } from "@/stores/game-store";
 import type { Banner } from "@/types/banner";
 
@@ -40,7 +40,7 @@ export function AnnouncementBanner({ id, message }: Banner) {
         aria-label="Dismiss banner"
         onClick={(event) => {
           setDismissed(true);
-          trackBannerDismissal(id);
+          trackBanner(id, "dismiss");
           Cookies.set(bannerCookie, id, {
             expires: 365,
             sameSite: "lax",

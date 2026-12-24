@@ -1,15 +1,15 @@
 import { analyticsEnabled, capture } from "./posthog";
 
-export function trackBannerDismissal(id: string) {
-  capture("banner_interaction", { id, action: "dismiss" });
+export function trackBanner(id: string, action: "dismiss" | "impression") {
+  capture("banner_interaction", { id, action });
 }
 
 export function observeBanner(element: HTMLElement, id: string) {
   if (!analyticsEnabled) return;
   const observer = new IntersectionObserver(
     ([entry]) => {
-      if (!entry?.isIntersecting || entry.intersectionRatio < 0.5 || document.hidden) return;
-      capture("banner_interaction", { id, action: "impression" });
+      if (!entry || entry.intersectionRatio < 0.5 || document.hidden) return;
+      trackBanner(id, "impression");
       stop();
     },
     { threshold: 0.5 },

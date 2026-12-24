@@ -17,7 +17,7 @@ export type Round = {
   previous: number | null;
   previewing: boolean;
   timer: RoundTimer;
-  cardStartedMs: number;
+  remainingAtDrawMs: number;
   correct: number;
   skips: number;
   skipStreak: number;

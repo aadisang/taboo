@@ -24,7 +24,7 @@ export function startRound({ version, cards }: Deck, input: InputMethod) {
       previous,
       previewing: false,
       timer,
-      cardStartedMs: 0,
+      remainingAtDrawMs: timer.durationMs,
       correct: 0,
       skips: 0,
       skipStreak: 0,
@@ -55,8 +55,8 @@ export function togglePause(input: InputMethod) {
   const timer = toggleTimer(round.timer, now);
   useGameStore.setState({ round: { ...round, timer, previewing: false } });
   syncCountdown(timer, endRound);
-  if (timer.pausedAt === null) trackFeature("resume", input, timer.pausedMs - round.timer.pausedMs);
-  else trackFeature("pause", input);
+  if (round.timer.pausedAt === null) trackFeature("pause", input);
+  else trackFeature("resume", input, now - round.timer.pausedAt);
 }
 
 export function togglePrevious(input: InputMethod) {
@@ -72,7 +72,6 @@ export function playCard(outcome: CardOutcome, input: InputMethod) {
   if (!round || round.timer.pausedAt !== null) return;
   const remaining = remainingMs(round.timer);
   if (!remaining) return endRound();
-  const activeMs = round.timer.durationMs - remaining;
   const correct = outcome === "correct";
   const penalty = round.skips < settings.freeSkips ? 0 : settings.pointsPerSkip;
   const points = correct ? settings.pointsPerCorrect : -penalty;
@@ -95,8 +94,8 @@ export function playCard(outcome: CardOutcome, input: InputMethod) {
       scoreDelta: round.scoreDelta + points,
       skipStreak,
       longestSkipStreak: Math.max(round.longestSkipStreak, skipStreak),
-      cardStartedMs: activeMs,
+      remainingAtDrawMs: remaining,
     },
   });
-  trackCard(game, { outcome, input, activeMs, skipStreak });
+  trackCard(game, { outcome, input, remaining, skipStreak });
 }

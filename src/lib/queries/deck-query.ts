@@ -27,29 +27,24 @@ async function fetchDeck(
   cache: Promise<Cache | undefined>,
 ): Promise<Deck> {
   const started = performance.now();
+  let version: string | undefined;
   try {
     const response = await fetch(deckUrl, {
       signal: AbortSignal.any([signal, AbortSignal.timeout(10_000)]),
     });
     const copy = response.clone();
     const deck = await readDeck(response);
+    version = deck.version;
     if (!signal.aborted) void cache.then((store) => store?.put(deckUrl, copy)).catch(() => {});
-    capture("deck_loaded", {
-      outcome: "success",
-      retry,
-      version: deck.version,
-      load_ms: Math.round(performance.now() - started),
-    });
     return deck;
-  } catch (error) {
+  } finally {
     if (!signal.aborted) {
       capture("deck_loaded", {
-        outcome: "failure",
+        ...(version ? { outcome: "success", version } : { outcome: "failure" }),
         retry,
         load_ms: Math.round(performance.now() - started),
       });
     }
-    throw error;
   }
 }
 
