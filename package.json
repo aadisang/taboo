@@ -20,8 +20,8 @@
     "@vercel/global-config": "^1.5.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "cookies-next": "^6.2.0",
     "immer": "^11.2.26",
-    "js-cookie": "^3.0.8",
     "lucide-react": "^1.94.0",
     "next": "16.5.1",
     "posthog-js": "^1.458.9",
@@ -34,7 +34,6 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
-    "@types/js-cookie": "^3.0.6",
     "@types/node": "^24.19.5",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
