@@ -5,6 +5,9 @@ import { useGame } from "@/store/game";
 export function Scoreboard({ initial }: { initial: boolean }) {
   const teams = useGame((state) => state.teams);
   const currentTeamIndex = useGame((state) => state.currentTeamIndex);
+  const scoreLength = Math.max(...teams.map((team) => String(team.score).length));
+  // Allow two thirds of an em per character, including the minus sign.
+  const fontSize = `min(1em, ${150 / scoreLength}cqi)`;
   return (
     <section aria-label="Scoreboard">
       {initial && (
@@ -36,8 +39,8 @@ export function Scoreboard({ initial }: { initial: boolean }) {
                 <bdi>{team.name}</bdi>
                 {isActive ? <span className="sr-only">Current team</span> : null}
               </p>
-              <p className="score font-bold tabular tracking-tight wrap-anywhere">
-                <span key={team.score} className="score-value inline-block">
+              <p className="score flex h-lh items-center justify-center font-bold tabular tracking-tight whitespace-nowrap">
+                <span key={team.score} className="score-value" style={{ fontSize }}>
                   {team.score}
                 </span>
               </p>
