@@ -6,7 +6,8 @@ import { QueryProvider } from "./provider";
 
 async function Announcement() {
   const banner = await getBanner();
-  return banner && <Banner key={banner.id} {...banner} />;
+  if (!banner) return null;
+  return <Banner key={banner.id} {...banner} />;
 }
 
 export default function HomePage() {

@@ -9,15 +9,17 @@ export function getTimeLeftMs(timer: Timer, now = Date.now()) {
   return Math.max(0, timer.deadline - (timer.pausedAt ?? now));
 }
 
-export function toggleTimer(timer: Timer, now: number): Timer {
+export function toggleTimer(current: Timer, now = Date.now()) {
+  if (!getTimeLeftMs(current, now)) return null;
+  const timer = { ...current };
   if (timer.pausedAt === null) {
-    return { ...timer, pausedAt: now, pauses: timer.pauses + 1 };
+    timer.pausedAt = now;
+    timer.pauses++;
+    return { timer, action: "pause" as const };
   }
   const pauseMs = now - timer.pausedAt;
-  return {
-    ...timer,
-    deadline: timer.deadline + pauseMs,
-    pausedMs: timer.pausedMs + pauseMs,
-    pausedAt: null,
-  };
+  timer.deadline += pauseMs;
+  timer.pausedMs += pauseMs;
+  timer.pausedAt = null;
+  return { timer, action: "resume" as const, pauseMs };
 }

@@ -1,11 +1,11 @@
 "use client";
 
-import Cookies from "js-cookie";
+import { setCookie } from "cookies-next/client";
 import { X } from "lucide-react";
 import { useCallback, useState } from "react";
 import { observeBanner, trackBanner } from "@/analytics/banner";
 import { Button } from "@/components/ui/button";
-import { bannerCookie } from "@/config/site";
+import { bannerCookie } from "@/config/game";
 import { useGame, useSaveFailed } from "@/store/game";
 import type { Banner as BannerProps } from "@/types/banner";
 
@@ -41,8 +41,9 @@ export function Banner({ id, message }: BannerProps) {
         onClick={(event) => {
           setDismissed(true);
           trackBanner(id, "dismiss");
-          Cookies.set(bannerCookie, id, {
-            expires: 365,
+          setCookie(bannerCookie, id, {
+            maxAge: 365 * 24 * 60 * 60,
+            path: "/",
             sameSite: "lax",
             secure: location.protocol === "https:",
           });
