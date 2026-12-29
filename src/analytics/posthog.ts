@@ -1,5 +1,4 @@
 import type { PostHog } from "posthog-js/dist/module.slim";
-import { proxyPath, uiHost } from "@/config/posthog";
 import { env } from "@/env/client";
 import type { AnalyticsEvent } from "@/types/analytics";
 
@@ -17,8 +16,8 @@ async function loadPostHog(projectToken: string) {
     import("posthog-js/dist/extension-bundles"),
   ]);
   posthog.init(projectToken, {
-    api_host: proxyPath,
-    ui_host: uiHost,
+    api_host: "/apple",
+    ui_host: env.NEXT_PUBLIC_POSTHOG_HOST.replace(".i.posthog.com", ".posthog.com"),
     defaults: "2026-08-30",
     capture_pageview: true,
     persistence: "sessionStorage",

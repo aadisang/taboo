@@ -1,21 +1,19 @@
 import type { NextConfig } from "next";
 import "./src/env/server";
 import { env } from "./src/env/client";
-import { apiHost, assetHost, proxyPath } from "./src/config/posthog";
-
-const analyticsEnabled = Boolean(env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN);
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   // PostHog sends POSTs to slash-terminated paths such as /e/.
-  skipTrailingSlashRedirect: analyticsEnabled,
+  skipTrailingSlashRedirect: true,
   async rewrites() {
-    if (!analyticsEnabled) return [];
+    const host = env.NEXT_PUBLIC_POSTHOG_HOST.replace(/\/$/, "");
+    const assets = host.replace(".i.posthog.com", "-assets.i.posthog.com");
     return [
-      { source: `${proxyPath}/static/:path*`, destination: `${assetHost}/static/:path*` },
-      { source: `${proxyPath}/array/:path*`, destination: `${assetHost}/array/:path*` },
-      { source: `${proxyPath}/:path*`, destination: `${apiHost}/:path*` },
+      { source: "/apple/static/:path*", destination: `${assets}/static/:path*` },
+      { source: "/apple/array/:path*", destination: `${assets}/array/:path*` },
+      { source: "/apple/:path*", destination: `${host}/:path*` },
     ];
   },
 };
