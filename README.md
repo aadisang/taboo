@@ -17,6 +17,10 @@ vp install
 vp run dev
 ```
 
+## Optional analytics
+
+Set `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` before building to enable PostHog and its same-origin proxy at `/apple`. The default region is US. For EU projects, set `NEXT_PUBLIC_POSTHOG_HOST=https://eu.i.posthog.com`. For self-hosted PostHog, use the upstream origin for both ingestion and assets.
+
 ## Software
 
 - React 19
