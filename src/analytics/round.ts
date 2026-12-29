@@ -18,6 +18,8 @@ export function trackRoundStart(game: GameState, input: InputMethod) {
   if (game.roundNumber === 1) capture("game_started", config);
   capture("round_started", {
     ...config,
+    // Keep pre-migration session IDs out of browser retention cohorts.
+    identity_scope: "browser",
     round: game.roundNumber,
     version: game.deckVersion,
     input,
